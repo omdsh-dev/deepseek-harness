@@ -27,6 +27,8 @@
         task: !!js ctx.headlessStartup.task
         sessionId: !!js ctx.headlessStartup.sessionId
         json: !!js ctx.headlessStartup.json
+        accessibility: !!js ctx.headlessStartup.accessibility
+        outputFormat: !!js ctx.headlessStartup.outputFormat
 
 # Replacing config retains the base mode/root defaults while adding the CLI grants.
 - id: sandbox-policy
