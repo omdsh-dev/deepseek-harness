@@ -2388,7 +2388,7 @@ export interface Config {
 
 - `inject`: `agentDefaultModel` · `agents` · `sessions`
 - `refs`: [`ApprovalPolicy`](subsystems/approval.zh.md)
-- `source`: [`packages/bundle/headless/src/index.ts:49`](../packages/bundle/headless/src/index.ts)
+- `source`: [`packages/bundle/headless/src/index.ts:55`](../packages/bundle/headless/src/index.ts)
 
 ```ts config-catalog
 /** Plugin config: the task and run options resolved from this app's injected provider service. */
@@ -2403,7 +2403,14 @@ export interface Config {
   permissionMode?: string
   /** Approval behavior applied after preset selection; an explicit CLI flag takes precedence. Omission keeps current policy. */
   approvalPolicy?: ApprovalPolicy
+  /** Suppress reasoning deltas and publish bounded status lines. */
+  accessibility?: boolean
+  /** Final-result format, independent from the upstream event stream. */
+  outputFormat?: HeadlessOutputFormat
 }
+
+/** One final-answer presentation selected by the invocation. */
+export type HeadlessOutputFormat = typeof HEADLESS_OUTPUT_FORMATS[number]
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-headless -->
 

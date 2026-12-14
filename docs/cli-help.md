@@ -123,6 +123,9 @@ Options:
                               permission preset (choices: "ask", "never")
   --add-dir <path>            allow an additional physical absolute directory
                               under workspace-write (repeatable)
+  --accessibility             use stable line-oriented status and suppress
+                              reasoning deltas
+  --output-format <format>    stdout format: text or json (default: "text")
   -h, --help                  show this help
 
 Examples:
@@ -132,6 +135,10 @@ Examples:
   dsh --profile headless --session-id session-… "continue"   resume an existing Session
   dsh --profile headless --permission-mode workspace-write --add-dir /repo/.git "commit the fix"
                                                         grant shared Git metadata for this task
+  dsh --profile headless --accessibility "run the tests"
+                                               use low-noise screen-reader output
+  dsh --profile headless --output-format json "run the tests"
+                                               print one versioned JSON result
 
 ```
 
