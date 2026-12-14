@@ -465,6 +465,7 @@ function makeHarness(
   const collapseTiming = createSnapshotStore<CollapseTiming>('completion')
   const foldedReplies = createSnapshotStore<FoldedReplies>('all')
   const performanceUsage = createSnapshotStore<'compact' | 'detailed'>('detailed')
+  const pendingInteractions = createSnapshotStore<SessionStatusSnapshot>(new Map())
   const originRenderer = createSnapshotStore<UserChainState>({ renderer: undefined })
   const t = makeTranslate(zh, commonZh)
   const toolOwners: ToolOwner[] = []
@@ -559,9 +560,7 @@ function makeHarness(
     useContextMenu: contextMenuHook(),
     ...responsiveHooks(), ...themeHooks(),
     useResource,
-    useSessionStatus: bindSnapshotSelector(
-      createSnapshotStore<SessionStatusSnapshot>(new Map()),
-    ),
+    useSessionStatus: bindSnapshotSelector(pendingInteractions),
     useWorkspaces: emptyWorkspaces(),
     ...allowAllAccess,
     useProjection: (key: string) => {
@@ -637,6 +636,15 @@ function makeHarness(
     },
     setInheritedHistoryFolded: (folded: boolean) => {
       conversation.set({ ...conversation.getSnapshot(), inheritedHistoryFolded: folded })
+    },
+    setPendingInteraction: (interaction?: { readonly key: string; readonly kind: string; readonly review?: readonly unknown[] }) => {
+      pendingInteractions.set(interaction === undefined
+        ? new Map()
+        : new Map([[SID, {
+          running: undefined,
+          completionUnread: false, completionFailed: false,
+          pendingInteraction: { ...interaction, sessionId: SID } as never,
+        }]]))
     },
     setTranscriptView: (mode: TranscriptViewMode) => { transcriptView.set(mode) },
     setCollapseTiming: (timing: CollapseTiming) => { collapseTiming.set(timing) },
@@ -4099,6 +4107,48 @@ describe('ChatView', () => {
     expect(turnProcessControl(view.container)).toBeNull()
     expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
   }))
+
+  it('announces new user-attention requests by stable request key', async () => {
+    const h = makeHarness()
+    const view = render(<h.ChatView {...h.props} />)
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+
+    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
+    await waitFor(() => { expect(live.textContent).toBe('需要你审批工具操作。') })
+    const approvalMessage = live.firstElementChild
+    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
+    expect(live.firstElementChild).toBe(approvalMessage)
+
+    act(() => { h.setPendingInteraction({ key: 'question:1', kind: 'question' }) })
+    await waitFor(() => { expect(live.textContent).toBe('需要你回答问题。') })
+    act(() => { h.setPendingInteraction({ key: 'question:2', kind: 'plan-review' }) })
+    await waitFor(() => { expect(live.textContent).toBe('需要你审阅计划。') })
+    act(() => { h.setPendingInteraction({ key: 'plugin:1', kind: 'plugin-request' }) })
+    await waitFor(() => { expect(live.textContent).toBe('需要你处理一项请求。') })
+  })
+
+  it('does not request a new response when recorded answers are reopened', async () => {
+    const h = makeHarness()
+    const view = render(<h.ChatView {...h.props} />)
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+    act(() => { h.setPendingInteraction({ key: 'question:review', kind: 'question', review: [] }) })
+    expect(live.textContent).toBe('')
+    act(() => { h.setPendingInteraction({ key: 'question:new', kind: 'question' }) })
+    await waitFor(() => { expect(live.textContent).toBe('需要你回答问题。') })
+  })
+
+  it('baselines loading history instead of replaying it as new activity', () => {
+    const h = makeHarness(
+      {},
+      { running: true, openState: 'loading' },
+    )
+    h.setPendingInteraction({ key: 'question:existing', kind: 'question' })
+    const view = render(<h.ChatView {...h.props} />)
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+    expect(live.textContent).toBe('')
+    act(() => { h.setSession({ openState: 'open' }) })
+    expect(live.textContent).toBe('')
+  })
 
   it('keeps the Tool renderer mounted when a running call settles into log order', () => {
     const mounted = vi.fn()

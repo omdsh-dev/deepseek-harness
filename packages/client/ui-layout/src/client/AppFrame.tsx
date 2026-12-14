@@ -19,7 +19,7 @@ import type { ReactNode } from 'react'
 import type {
   HostObservable, InjectFace, PropsLocale, PropsRenderSlots, PropsRuntime, PropsStore,
 } from '@deepseek-ai/dsh-client-ui-slots/client'
-import { CENTER_MIN, clampWidth, computeColumns, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT } from './columns.ts'
+import { CENTER_MIN, clampWidth, computeColumns, RIGHTBAR_DEFAULT_RATIO, RIGHTBAR_MAX_RATIO, RIGHTBAR_MIN, SIDEBAR_AUTO_COLLAPSE, SIDEBAR_COLLAPSED, SIDEBAR_DEFAULT, SIDEBAR_DRAWER_BREAKPOINT, SIDEBAR_MAX, SIDEBAR_MIN } from './columns.ts'
 import { DocumentTitle } from './DocumentTitle.tsx'
 import type { createLayoutStore } from './stores.ts'
 import css from './AppFrame.module.css'
@@ -52,13 +52,14 @@ function inertProps(inert: boolean): object {
 
 /** Center column grid item (session-body building block). */
 function CenterColumn(props: { children?: ReactNode; inert: boolean }) {
-  return <div className={css.centerCol} {...inertProps(props.inert)}>{props.children}</div>
+  return <main className={css.centerCol} {...inertProps(props.inert)}>{props.children}</main>
 }
 
 /** Subscribe to the main key without subscribing the column frame to each panel id. */
-function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'usePanelInfo'> & PropsRenderSlots<'main'>) {
+function MainPanel({ usePanelInfo, renderSlot, title }: Pick<PropsRuntime<'root'>, 'usePanelInfo'> & PropsRenderSlots<'main'> & { title: string }) {
   const panelId = usePanelInfo(info => info.activePanelId)
   return <div className={css.mainPanel} data-global-panel={panelId !== null || undefined}>
+    {panelId === null && <h1 className={css.visuallyHidden}>{title}</h1>}
     {renderSlot('main', {}, { entryKey: panelId ?? 'conversation' })}
   </div>
 }
@@ -69,7 +70,7 @@ function MainPanel({ usePanelInfo, renderSlot }: Pick<PropsRuntime<'root'>, 'use
  * moves, so it can hang over the centre when there is no track.
  */
 function RightbarColumn(props: { children?: ReactNode; inert: boolean }) {
-  return <div className={css.rightbarCol} data-rightbar-col {...inertProps(props.inert)}>{props.children}</div>
+  return <div id="dsh-rightbar-pane" className={css.rightbarCol} data-rightbar-col {...inertProps(props.inert)}>{props.children}</div>
 }
 
 /**
@@ -78,7 +79,20 @@ function RightbarColumn(props: { children?: ReactNode; inert: boolean }) {
  * width preference with the rendered drag base.
  * `side` keys the hover-reveal CSS to the owning column.
  */
-function DragHandle(props: { side: 'sidebar' | 'rightbar'; left: number; onStart: () => void; onDrag: (dx: number) => void; onEnd: () => void }) {
+function DragHandle(props: {
+  side: 'sidebar' | 'rightbar'
+  left: number
+  label: string
+  value: number
+  valueText: string
+  min: number
+  max: number
+  onSet: (value: number) => void
+  onReset: () => void
+  onStart: () => void
+  onDrag: (dx: number) => void
+  onEnd: () => void
+}) {
   const [dragging, setDragging] = useState(false)
   const origin = useRef(0)
   const latest = useRef(0)
@@ -132,6 +146,25 @@ function DragHandle(props: { side: 'sidebar' | 'rightbar'; left: number; onStart
   return (
     <div
       className={css.handle}
+      role="separator"
+      tabIndex={0}
+      aria-label={props.label}
+      aria-orientation="vertical"
+      aria-controls={`dsh-${props.side}-pane`}
+      aria-valuemin={props.min}
+      aria-valuemax={props.max}
+      aria-valuenow={props.value}
+      aria-valuetext={props.valueText}
+      onKeyDown={(event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || capture.current !== null) return
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].includes(event.key)) return
+        event.preventDefault()
+        if (event.key === 'Enter') { props.onReset(); return }
+        const direction = props.side === 'sidebar' ? 1 : -1
+        const delta = (event.key === 'ArrowRight' ? 1 : -1) * direction * (event.shiftKey ? 50 : 10)
+        const value = event.key === 'Home' ? props.min : event.key === 'End' ? props.max : props.value + delta
+        props.onSet(clampWidth(value, props.min, props.max))
+      }}
       style={{ left: props.left }}
       data-side={props.side}
       data-dragging={dragging || undefined}
@@ -271,6 +304,8 @@ export function AppFrame({
     }
   }, [animating])
   const onDragEnd = useCallback(() => { setDragging(false) }, [])
+  const resetSidebar = useCallback(() => { actions.setSidebar(SIDEBAR_DEFAULT) }, [actions])
+  const resetRightbar = useCallback(() => { actions.setRightbar(viewport * RIGHTBAR_DEFAULT_RATIO) }, [actions, viewport])
   const onSidebarStart = useCallback(() => { sidebarBase.current = colsRef.current.sidebar; setDragging(true) }, [])
   const onSidebarDrag = useCallback((dx: number) => {
     actions.setSidebar(sidebarBase.current + dx)
@@ -299,8 +334,8 @@ export function AppFrame({
     animating: sidebarAnimating,
   }), [renderSlot, sidebarCollapsed, sidebarWidth, drawer, sidebarAnimating])
   const main = useMemo(() => (
-    <MainPanel usePanelInfo={usePanelInfo} renderSlot={renderSlot} />
-  ), [usePanelInfo, renderSlot])
+    <MainPanel usePanelInfo={usePanelInfo} renderSlot={renderSlot} title={productTitle} />
+  ), [usePanelInfo, renderSlot, productTitle])
   const overlays = useMemo(() => renderSlot('shell.overlay', {}), [renderSlot])
   // The leading seat serves drawers and fully hidden macOS sidebars.
   // Windows native captions keep their controls in the caption row instead.
@@ -334,11 +369,11 @@ export function AppFrame({
       />
       {drawer && <div className={css.drawerMask} data-sidebar-mask aria-hidden="true"
         onClick={drawerOpen ? () => { actions.toggleSidebar() } : undefined} />}
-      <div className={css.sidebarCol}
+      <aside id="dsh-sidebar-pane" aria-label={t('layout.sidebar')} className={css.sidebarCol}
         style={drawer ? { width: sidebarWidth } : undefined}
         {...inertProps(drawer && sidebarCollapsed)}>
         {sidebar}
-      </div>
+      </aside>
       <>
         <CenterColumn inert={drawerOpen}>{main}</CenterColumn>
         <RightbarColumn inert={drawerOpen}>
@@ -357,9 +392,18 @@ export function AppFrame({
         </div>
       )}
       {/* The collapsed rail is fixed-width: no resize handle while closed. */}
-      {!drawer && !centeredSidebar && !sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar} onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
-      {layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
-        <DragHandle side="rightbar" left={viewport - normal.rightbar} onStart={onRightbarStart} onDrag={onRightbarDrag} onEnd={onDragEnd} />
+      {!drawer && !centeredSidebar && !sidebarCollapsed && <DragHandle side="sidebar" left={cols.sidebar}
+        label={t('layout.sidebar')} value={cols.sidebar} min={SIDEBAR_MIN} max={SIDEBAR_MAX}
+        valueText={t('layout.widthPixels', { value: Math.round(cols.sidebar) })}
+        onSet={actions.setSidebar} onReset={resetSidebar}
+        onStart={onSidebarStart} onDrag={onSidebarDrag} onEnd={onDragEnd} />}
+      {!drawerOpen && layoutInfo.rightbarShown && !layoutInfo.rightbarFullscreen && normal.rightbar > 0 && (
+        <DragHandle side="rightbar" left={viewport - normal.rightbar}
+          label={t('layout.rightbar')} value={normal.rightbar} min={RIGHTBAR_MIN}
+          max={Math.min(viewport * RIGHTBAR_MAX_RATIO, viewport - normal.sidebar - CENTER_MIN)}
+          valueText={t('layout.widthPixels', { value: Math.round(normal.rightbar) })}
+          onSet={actions.setRightbar} onReset={resetRightbar}
+          onStart={onRightbarStart} onDrag={onRightbarDrag} onEnd={onDragEnd} />
       )}
     </div>
   )

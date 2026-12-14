@@ -19,6 +19,7 @@ import { TurnNavigator } from './TurnNavigator.tsx'
 import { ChatAside } from './ChatAside.tsx'
 import { mergeTurnRailItems } from './turn-rail-items.ts'
 import { useTextInteraction } from './text-interaction.ts'
+import a11yCss from './accessibility.module.css'
 import { useChatScroll } from './use-chat-scroll.ts'
 import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
@@ -63,7 +64,7 @@ const MOTION_TAIL_MS = 800
  * ordered business Node crosses the keyed renderer seat.
  */
 export function ChatView({
-  useSession, useChat, useConversation, useSessions, renderSlot,
+  useSession, useChat, useConversation, useSessions, useSessionStatus, renderSlot,
   sessionId, openFile, openExternalLink, resolveFilePath, useContextMenu,
   loadOlder, consumeOlder, loadThrough, loadImage, inspectCall, inspectRequest, chatScroll, forkAt,
   usePresentation, useProjection, useInteractionIds, dispatchInteraction, t, fileDrag,
@@ -141,6 +142,7 @@ export function ChatView({
     return () => { clearTimeout(timer) }
   }, [running, deferCompletedTurns])
   const openState = useSession(s => s.openState)
+  const request = useSessionStatus(state => state.get(sessionId)?.pendingInteraction)
   const openError = useSession(s => s.openError)
   const loadingOlder = useSession(s => s.loadingOlder)
   const historyLoadStatus = useSession(s => s.historyLoadStatus)
@@ -243,6 +245,7 @@ export function ChatView({
 
   return (
     <div className={css.frame}>
+      <RequestAnnouncement key={sessionId} request={request} ready={openState === 'open'} t={t} />
       {scroll.initialized && (
         <TurnNavigator
           items={railItems}
@@ -363,5 +366,38 @@ function FileOpenErrorDialog({
         </>
       )}
     />
+  )
+}
+
+/** Announce a new actionable request once, without reading arguments or replaying history. */
+function RequestAnnouncement({ request, ready, t }: {
+  request: { readonly key: string; readonly kind: string } | undefined
+  ready: boolean
+  t: ChatViewSlotProps['t']
+}) {
+  const actionable = ready && request !== undefined
+    && !('review' in request && request.review !== undefined)
+    && !('answerable' in request && request.answerable === false)
+  const key = actionable ? request.key : undefined
+  const previous = useRef({ ready, key })
+  const [announced, setAnnounced] = useState<string>()
+  useEffect(() => {
+    const prior = previous.current
+    previous.current = { ready, key }
+    if (prior.ready && prior.key !== key) setAnnounced(key)
+    if (!ready) setAnnounced(undefined)
+  }, [ready, key])
+  function label(kind: string) {
+    switch (kind) {
+      case 'approval': return t('chat.attention.approval')
+      case 'question': return t('chat.attention.question')
+      case 'plan-review': return t('chat.attention.plan')
+      default: return t('chat.attention.other')
+    }
+  }
+  return (
+    <div className={a11yCss.visuallyHidden} data-chat-announcer="" aria-live="polite" aria-atomic="true">
+      {actionable && key === announced && <span key={key}>{label(request.kind)}</span>}
+    </div>
   )
 }

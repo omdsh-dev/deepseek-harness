@@ -109,17 +109,17 @@ it.skipIf(mode === 'record')('shows standard CUA programs and their recorded sou
   const row = page.getByRole('row', { name: new RegExp(`cua_run_code ${description}`) })
   await row.click()
   await page.getByRole('tab', { name: 'Code', exact: true }).click()
-  expect(await page.getByRole('tabpanel').textContent()).toContain('var app = await cua.getApp("test.fixture")')
+  expect(await page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').textContent()).toContain('var app = await cua.getApp("test.fixture")')
   await page.getByRole('button', { name: 'Wrap lines', exact: true }).click()
   await compareOrRefreshGolden(join(snapshotDirectory, 'code.expected.md'),
-    await captureStableAria(page, '[role="tabpanel"]', scaffold.workspaceCwd), mode)
+    await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"]', scaffold.workspaceCwd), mode)
   if (mode === 'refresh') {
     await page.screenshot({ path: fileURLToPath(new URL('../../../.playwright-mcp/cua-run-code-ui/source-inspector.png', import.meta.url)), animations: 'disabled' })
   }
   const screenshot = page.locator('tr[data-kind="subtool"]').filter({ hasText: '"method":"screenshot"' })
   await screenshot.click()
   await page.getByRole('tab', { name: 'Result', exact: true }).click()
-  const image = page.getByRole('tabpanel').locator('img').first()
+  const image = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').locator('img').first()
   await image.waitFor({ state: 'visible' })
   await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(1)
   expect(tripwire.pageErrors).toEqual([])

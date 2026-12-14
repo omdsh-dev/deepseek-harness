@@ -2678,6 +2678,16 @@ export const SERVICE_API: readonly ServiceApiEntry[] = [
         parameters: [],
       },
       {
+        signature: 'accessibility: boolean',
+        description: 'Low-noise assistive-technology presentation.',
+        parameters: [],
+      },
+      {
+        signature: 'outputFormat: HeadlessOutputFormat',
+        description: 'Final result format.',
+        parameters: [],
+      },
+      {
         signature: 'permissionMode?: string',
         description: 'Permission preset to apply before the task; absent preserves session policy.',
         parameters: [],
@@ -9596,6 +9606,10 @@ export const TYPE_API: readonly TypeApiEntry[] = [
   {
     name: 'HarnessError',
     declaration: 'export class HarnessError extends Error {\n    readonly code: string;\n    constructor(message: string, code: string, options?: ErrorOptions);\n}',
+  },
+  {
+    name: 'HeadlessOutputFormat',
+    declaration: 'export type HeadlessOutputFormat = typeof HEADLESS_OUTPUT_FORMATS[number];',
   },
   {
     name: 'HookBudget',
