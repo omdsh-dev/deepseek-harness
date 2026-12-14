@@ -14,8 +14,6 @@ Use this package to render a browser chat from recorded Session conversations, i
 
 File-mention providers receive the viewed Session ID with the closing-turn owner, so links into inherited history can address the fork itself.
 
-In Chat, navigate by heading to a turn’s user message or assistant response. Tab to the jump button at the end of Chat and press Enter to focus the latest completed response in the loaded history. Interrupted responses and tool-only steps are excluded.
-
 ## Table of Contents
 
 - [Reference previews](#reference-previews)
@@ -161,6 +159,8 @@ Process rows share one text and icon color in every Work details mode: tertiary 
 
 <a id="scroll-ownership"></a>
 ## Scroll ownership
+
+In Chat, navigate by heading to a turn’s user message or assistant response. Tab to the jump button at the end of Chat and press Enter to focus the latest completed response in the loaded history. Interrupted responses and tool-only steps are excluded.
 
 Chat waits for initial history before automatic content, scroll, or size updates initialize reading state. Running Sessions restore their initial visibility and position before fold animations become eligible.
 

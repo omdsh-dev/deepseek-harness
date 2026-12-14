@@ -13,8 +13,6 @@ Desktop product events use the optional [product analytics service](../product-a
 
 `ui-conversation` owns target-neutral Conversation assembly and the shared browser shell. It consumes Session Controller `SessionEventLikeEntry` feeds, exposes React-free registries and per-Session bindings through `ctx.uiConversation`, and contributes the `useConversation`, `useInput`, and `inputActions` standard props through `ctx.uiSession`. It also owns the per-session durable image URL cache: `ctx.uiConversation.imageUrl(sessionId, attachment)` resolves one Gateway-authorized browser URL per attachment and revokes it with the Session binding, so every Conversation target shares one `session.attachment` read. Concrete targets such as Chat are separate packages that register their own Definitions, snapshot builders, Views, and renderers.
 
-The main conversation keeps one live region across view changes. New approvals, questions and plan reviews announce a short prompt without moving focus or reading arguments. Loading existing history does not replay pending requests.
-
 ## Table of Contents
 
 - [Conversation assembly](#conversation-assembly)
@@ -29,6 +27,8 @@ The main conversation keeps one live region across view changes. New approvals, 
 
 <a id="conversation-assembly"></a>
 ## Conversation assembly
+
+The main conversation keeps one live region across view changes. New approvals, questions and plan reviews announce a short prompt without moving focus or reading arguments. Loading existing history does not replay pending requests.
 
 `UiConversation.events` is the single registry for event Definitions, and `UiConversation.views` is the single registry for target snapshot builders. Both registries reject duplicate keys, preserve registration order, return idempotent disposers, and rebuild existing bindings when their contribution roster changes. `UiConversation.binding(bindingOrSessionId)` returns one identity-stable Conversation binding for the current Session Controller binding. It does not open another event source. A View Definition may list the focus kinds it `accepts`; a focus is a `ConversationFocus` value tagged by `kind`, such as `{ kind: 'tool-call', callId }` or `{ kind: 'request', turn, step }`. Conversation supplies each Inspect callback only while a target accepting that kind has a visible View entry; Chat consumes these callbacks without selecting a target.
 
