@@ -1,24 +1,26 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Reply with a one-sentence description
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
-- button "Copy"
-- button "Context injection runtime-context"
-- button "Context injection skill-catalog"
-- button "Context injection time-context"
-- paragraph: partial
-- status: Deep diving
-- text: Deep diving for {{duration}} ···
-- button "2 queued messages"
-- textbox "Cmd/Ctrl+Enter steers all queued messages"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Stop generating"
+  - tabpanel "Chat":
+    - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
+    - button "Copy"
+    - button "Context injection runtime-context"
+    - button "Context injection skill-catalog"
+    - button "Context injection time-context"
+    - paragraph: partial
+    - status: Deep diving
+    - text: Deep diving for {{duration}} ···
+  - button "2 queued messages"
+  - textbox "Cmd/Ctrl+Enter steers all queued messages"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Stop generating"
