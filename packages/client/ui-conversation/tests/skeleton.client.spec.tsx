@@ -186,9 +186,8 @@ function mount(
   const useSession = bindSnapshotSelector(session)
   const conversation = createSnapshotStore<ConversationSnapshot>(EMPTY_CONVERSATION_SNAPSHOT)
   const useConversation = bindSnapshotSelector(conversation)
-  const useSessionStatus = bindSnapshotSelector(
-    createSnapshotStore<SessionStatusSnapshot>(new Map()),
-  )
+  const pendingInteractions = createSnapshotStore<SessionStatusSnapshot>(new Map())
+  const useSessionStatus = bindSnapshotSelector(pendingInteractions)
   const store = createConversationStore().create()
   store.actions.setDraft('ordinary draft')
   const { wiring, sink } = fakeWiring()
@@ -424,6 +423,20 @@ function mount(
   const props: ConversationSlotProps = { ...runtimeProps, renderSlot, renderFactorySlot }
   const view = render(<ConversationMainPanel {...props} />)
   return {
+    setPendingInteraction: (interaction?: {
+      readonly key: string
+      readonly kind: string
+      readonly review?: readonly unknown[]
+      readonly answerable?: boolean
+    }) => {
+      pendingInteractions.set(interaction === undefined
+        ? new Map()
+        : new Map([[SID, {
+          running: undefined,
+          completionUnread: false, completionFailed: false,
+          pendingInteraction: { ...interaction, sessionId: SID } as never,
+        }]]))
+    },
     view, store, wiring, sink, retargetWorkspace, moveDraft, session, conversation, slotCalls, headerFactory, lineageOwners, seatOwners,
     open,
     pickerOwner: () => pickerOwner,
@@ -436,6 +449,53 @@ function mount(
     rerender: () => { view.rerender(<ConversationMainPanel {...props} />) },
   }
 }
+
+describe('Conversation request announcements', () => {
+  it('announces new user-attention requests by stable request key', () => {
+    const h = mount(sessionSnapshotOf({ openState: 'open' }))
+    const { view } = h
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+
+    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
+    expect(live.textContent).toBe('需要你审批工具操作。')
+    const approvalMessage = live.firstElementChild
+    act(() => { h.store.actions.setView('accessible') })
+    expect(view.container.querySelector('[data-chat-announcer]')).toBe(live)
+    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
+    expect(live.firstElementChild).toBe(approvalMessage)
+
+    act(() => { h.setPendingInteraction({ key: 'question:1', kind: 'question' }) })
+    expect(live.textContent).toBe('需要你回答问题。')
+    act(() => { h.setPendingInteraction({ key: 'question:2', kind: 'plan-review' }) })
+    expect(live.textContent).toBe('需要你审阅计划。')
+    act(() => { h.setPendingInteraction({ key: 'plugin:1', kind: 'plugin-request' }) })
+    expect(live.textContent).toBe('需要你处理一项请求。')
+    act(() => { h.setPendingInteraction({ key: 'plugin:1', kind: 'plugin-request', answerable: false }) })
+    expect(live.textContent).toBe('')
+    act(() => { h.setPendingInteraction() })
+    expect(live.textContent).toBe('')
+  })
+
+  it('does not request a new response when recorded answers are reopened', () => {
+    const h = mount(sessionSnapshotOf({ openState: 'open' }))
+    const { view } = h
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+    act(() => { h.setPendingInteraction({ key: 'question:review', kind: 'question', review: [] }) })
+    expect(live.textContent).toBe('')
+    act(() => { h.setPendingInteraction({ key: 'question:new', kind: 'question' }) })
+    expect(live.textContent).toBe('需要你回答问题。')
+  })
+
+  it('baselines loading history instead of replaying it as new activity', () => {
+    const h = mount(sessionSnapshotOf({ running: true, openState: 'loading' }))
+    const { view } = h
+    act(() => { h.setPendingInteraction({ key: 'question:existing', kind: 'question' }) })
+    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
+    expect(live.textContent).toBe('')
+    act(() => { h.session.set(sessionSnapshotOf({ openState: 'open' })) })
+    expect(live.textContent).toBe('')
+  })
+})
 
 describe('Hero chrome', () => {
   it('renders the English preview badge through the hero locale seat', () => {
@@ -756,7 +816,7 @@ describe('ConversationRoot resident composer', () => {
       expect(document.activeElement).toBe(selected)
       expect(selected.getAttribute('aria-selected')).toBe('true')
       expect(tabs.filter(tab => tab.tabIndex === 0)).toEqual([selected])
-      expect(b.view.getByRole('tabpanel', { name: selected.textContent! }).id).toBe(selected.getAttribute('aria-controls'))
+      expect(b.view.getByRole('tabpanel', { name: selected.textContent }).id).toBe(selected.getAttribute('aria-controls'))
     }
     fireEvent.keyDown(tabs[1]!, { key: 'Home', ctrlKey: true })
     fireEvent.keyDown(tabs[1]!, { key: 'ArrowDown' })

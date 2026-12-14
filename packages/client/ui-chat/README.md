@@ -14,6 +14,8 @@ Use this package to render a browser chat from recorded Session conversations, i
 
 File-mention providers receive the viewed Session ID with the closing-turn owner, so links into inherited history can address the fork itself.
 
+In Chat, navigate by heading to a turn’s user message or assistant response. Tab to the jump button at the end of Chat and press Enter to focus the latest completed response in the loaded history. Interrupted responses and tool-only steps are excluded.
+
 ## Table of Contents
 
 - [Reference previews](#reference-previews)

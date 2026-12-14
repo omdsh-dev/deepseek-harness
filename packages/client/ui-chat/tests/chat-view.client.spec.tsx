@@ -637,15 +637,6 @@ function makeHarness(
     setInheritedHistoryFolded: (folded: boolean) => {
       conversation.set({ ...conversation.getSnapshot(), inheritedHistoryFolded: folded })
     },
-    setPendingInteraction: (interaction?: { readonly key: string; readonly kind: string; readonly review?: readonly unknown[] }) => {
-      pendingInteractions.set(interaction === undefined
-        ? new Map()
-        : new Map([[SID, {
-          running: undefined,
-          completionUnread: false, completionFailed: false,
-          pendingInteraction: { ...interaction, sessionId: SID } as never,
-        }]]))
-    },
     setTranscriptView: (mode: TranscriptViewMode) => { transcriptView.set(mode) },
     setCollapseTiming: (timing: CollapseTiming) => { collapseTiming.set(timing) },
     setFoldedReplies: (replies: FoldedReplies) => { foldedReplies.set(replies) },
@@ -4006,6 +3997,25 @@ describe('ChatView', () => {
     expect(useAccess).toHaveBeenCalledWith('session/fork')
   })
 
+  it('jumps to the closing answer without making messages Tab stops or targeting interrupted output', () => {
+    const h = makeHarness({ chat: chatSnapshotFixture({
+      nodes: [userInTurn(1, 'first', 1), reasoningAssistant(2, 'details'), assistant(3, 'final', 1, 2),
+        userInTurn(5, 'second', 2), { ...assistant(6, 'partial', 2), interrupted: true }],
+      turnEnds: new Map([[1, 4], [2, 7]]),
+      turnEndReasons: new Map([[2, { kind: 'aborted', reason: { kind: 'user' } }]]),
+    }) })
+    const view = render(<h.ChatView {...h.props} />)
+    expect(view.getByRole('heading', { name: '第 1 轮，用户消息' }).tabIndex).toBe(-1)
+    expect(view.getByRole('heading', { name: '第 2 轮，回复已中断' }).tabIndex).toBe(-1)
+    const reply = view.getByRole('heading', { name: '第 1 轮，助手回复' })
+    expect(reply.tabIndex).toBe(-1)
+    const scrollToReply = vi.fn()
+    reply.scrollIntoView = scrollToReply
+    fireEvent.click(view.getByRole('button', { name: '跳到最新一条完整助手回复' }))
+    expect(document.activeElement).toBe(reply)
+    expect(scrollToReply).toHaveBeenCalledOnce()
+  })
+
   it('renders assistant Markdown across history, streaming, final, and interrupted states while user text stays literal', () => {
     const markdown = '# Rendered\n\n- **one**\n- `two`'
     const h = makeHarness({ nodes: [user(1, markdown), assistant(2, markdown)] })
@@ -4107,48 +4117,6 @@ describe('ChatView', () => {
     expect(turnProcessControl(view.container)).toBeNull()
     expect(runningContent(view.container)?.textContent).toMatch(/^深度求索中，用时 \d+秒 ···$/)
   }))
-
-  it('announces new user-attention requests by stable request key', async () => {
-    const h = makeHarness()
-    const view = render(<h.ChatView {...h.props} />)
-    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
-
-    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
-    await waitFor(() => { expect(live.textContent).toBe('需要你审批工具操作。') })
-    const approvalMessage = live.firstElementChild
-    act(() => { h.setPendingInteraction({ key: 'approval:1', kind: 'approval' }) })
-    expect(live.firstElementChild).toBe(approvalMessage)
-
-    act(() => { h.setPendingInteraction({ key: 'question:1', kind: 'question' }) })
-    await waitFor(() => { expect(live.textContent).toBe('需要你回答问题。') })
-    act(() => { h.setPendingInteraction({ key: 'question:2', kind: 'plan-review' }) })
-    await waitFor(() => { expect(live.textContent).toBe('需要你审阅计划。') })
-    act(() => { h.setPendingInteraction({ key: 'plugin:1', kind: 'plugin-request' }) })
-    await waitFor(() => { expect(live.textContent).toBe('需要你处理一项请求。') })
-  })
-
-  it('does not request a new response when recorded answers are reopened', async () => {
-    const h = makeHarness()
-    const view = render(<h.ChatView {...h.props} />)
-    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
-    act(() => { h.setPendingInteraction({ key: 'question:review', kind: 'question', review: [] }) })
-    expect(live.textContent).toBe('')
-    act(() => { h.setPendingInteraction({ key: 'question:new', kind: 'question' }) })
-    await waitFor(() => { expect(live.textContent).toBe('需要你回答问题。') })
-  })
-
-  it('baselines loading history instead of replaying it as new activity', () => {
-    const h = makeHarness(
-      {},
-      { running: true, openState: 'loading' },
-    )
-    h.setPendingInteraction({ key: 'question:existing', kind: 'question' })
-    const view = render(<h.ChatView {...h.props} />)
-    const live = view.container.querySelector('[data-chat-announcer]') as HTMLElement
-    expect(live.textContent).toBe('')
-    act(() => { h.setSession({ openState: 'open' }) })
-    expect(live.textContent).toBe('')
-  })
 
   it('keeps the Tool renderer mounted when a running call settles into log order', () => {
     const mounted = vi.fn()

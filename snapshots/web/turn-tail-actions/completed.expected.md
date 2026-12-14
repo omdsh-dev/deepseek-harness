@@ -10,11 +10,14 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Begin your reply with the plain sentence "Reading the workspace now." as text, and in that same message call the bash tool with the command "echo alpha". After the tool result, reply with the single word DONE and stop. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: Reading the workspace now.
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: DONE
     - button "Copy"
     - button "Good response"
@@ -22,6 +25,7 @@
     - button "Branch into a new conversation"
     - button "Usage 15.8K tok"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

@@ -222,6 +222,9 @@ export function ConversationContent(props: ConversationContentProps) {
       data-conversation-region="chat"
       data-content-phase={phase}
     >
+      {sessionId !== undefined && props.variant === 'main' && (
+        <RequestAnnouncement key={sessionId} request={pendingInteraction} ready={session?.openState === 'open'} t={t} />
+      )}
       {/* The frame wraps the scroll body in every phase, so leaving the home keeps the composer mounted. */}
       {renderSlot('conversation.hero.frame', { hero: hero && props.variant !== 'embedded' }, {
         children: (
@@ -232,6 +235,39 @@ export function ConversationContent(props: ConversationContentProps) {
         ),
       })}
       <WidthControls container={body} phase={phase} />
+    </div>
+  )
+}
+
+/** Announce a new actionable request once, without reading arguments or replaying history. */
+function RequestAnnouncement({ request, ready, t }: {
+  request: { readonly key: string; readonly kind: string } | undefined
+  ready: boolean
+  t: ConversationContentProps['t']
+}) {
+  const actionable = ready && request !== undefined
+    && !('review' in request && request.review !== undefined)
+    && !('answerable' in request && request.answerable === false)
+  const key = actionable ? request.key : undefined
+  const previous = useRef({ ready, key })
+  const [announced, setAnnounced] = useState<string>()
+  useEffect(() => {
+    const prior = previous.current
+    previous.current = { ready, key }
+    if (prior.ready && prior.key !== key) setAnnounced(key)
+    if (!ready) setAnnounced(undefined)
+  }, [ready, key])
+  function label(kind: string) {
+    switch (kind) {
+      case 'approval': return t('attention.approval')
+      case 'question': return t('attention.question')
+      case 'plan-review': return t('attention.plan')
+      default: return t('attention.other')
+    }
+  }
+  return (
+    <div className={css.requestAnnouncement} data-chat-announcer="" aria-live="polite" aria-atomic="true">
+      {actionable && key === announced && <span key={key}>{label(request.kind)}</span>}
     </div>
   )
 }

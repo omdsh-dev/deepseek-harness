@@ -247,6 +247,18 @@ describe('web e2e: message IconActions and clocks on settled history', () => {
       { timeout: 10_000 },
     ).toBe(0)
 
+    const jump = page.getByRole('button', { name: 'Jump to latest completed assistant response' })
+    const latest = page.getByRole('heading', { name: 'Turn 3, assistant response', level: 2 })
+    await jump.focus()
+    expect(await jump.evaluate((node) => {
+      const box = node.getBoundingClientRect()
+      return box.width > 1 && box.height > 1 && box.left >= 0 && box.right <= innerWidth
+        && box.top >= 0 && box.bottom <= innerHeight
+    })).toBe(true)
+    await page.keyboard.press('Enter')
+    await expect.poll(() => latest.evaluate(node => node === document.activeElement)).toBe(true)
+    expect(await page.getByRole('heading', { name: 'Turn 3, user message' }).count()).toBe(1)
+
     // Focus-reveal the footers (hover:hover keeps them opacity-hidden until
     // hover/focus-within). Branch renders only under assistant answers — user
     // bubbles carry none — and only a completed transcript tail enables it.

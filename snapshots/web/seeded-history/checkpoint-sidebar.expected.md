@@ -2,7 +2,7 @@
   - heading "Cold resume compact summary" [level=2]
   - list:
     - listitem: The exact summary remains available.
-  - text: ts
+  - heading "Code block ts" [level=3]: ts
   - button "Wrap lines" [pressed]
   - button "Copy"
   - code: "function resume(): boolean { const step1 = read(1) const step2 = read(2) const step3 = read(3) const step4 = read(4) const step5 = read(5) const step6 = read(6) const step7 = read(7) const step8 = read(8) const step9 = read(9) const step10 = read(10) const step11 = read(11) const step12 = read(12) const step13 = read(13) const step14 = read(14) const step15 = read(15) const step16 = read(16) const step17 = read(17) const step18 = read(18) const step19 = read(19) const step20 = read(20) const step21 = read(21) const step22 = read(22) const step23 = read(23) const step24 = read(24) const step25 = read(25) const step26 = read(26) return true }"

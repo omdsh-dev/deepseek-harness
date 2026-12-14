@@ -45,14 +45,16 @@ function ApprovalFlow(props: FactoryComponentPropsOf<'conversation.approval.card
     const element = event.target as Element
     if (event.defaultPrevented || !event.currentTarget.contains(document.activeElement)
       || element.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null) return
-    if (event.key !== 'Enter' && event.key !== 'Escape') return
-    if (event.key === 'Enter' && element.closest('button, a[href], [role="button"]') !== null) return
+    if (event.key !== 'Enter' && event.key !== 'Escape' && event.key !== ' ') return
     if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (element.closest('button, a[href], [role="button"]') !== null && event.key !== 'Escape') {
+      // oxlint-disable-next-line typescript/no-deprecated -- IME 229 covers engines without isComposing.
+      const ime = event.nativeEvent.isComposing || event.keyCode === 229
+      if (!event.repeat && !composing.current && !compositionEnded.current && !ime) return
+    } else if (event.key === ' ') return
+    // Reading details must never dispatch a decision or forward Enter/Escape to the composer.
     event.preventDefault()
     event.stopPropagation()
-    // oxlint-disable-next-line typescript/no-deprecated -- IME 229 covers engines without isComposing.
-    if (event.repeat || composing.current || compositionEnded.current || event.nativeEvent.isComposing || event.keyCode === 229) return
-    answer(event.key === 'Enter' ? currentAllow : currentReject)
   }
   const answerReject = useCallback(() => { answer(currentReject) }, [answer, currentReject])
   const answerAllow = useCallback(() => { answer(currentAllow) }, [answer, currentAllow])

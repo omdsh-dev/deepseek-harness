@@ -10,10 +10,12 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Reply with the single word LIGHTHOUSE and stop. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: LIGHTHOUSE
     - button "Copy"
     - button "Good response"
@@ -21,6 +23,7 @@
     - button "Branch into a new conversation"
     - text: {{clock}}
     - 'button "feedback Feedback recorded for session session-{{uuid}} Anonymous user: {{uuid}}."'
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

@@ -21,21 +21,26 @@
       - time: {{clock}}
     - status: Completed
     - button "Completed in {{duration}}"
-    - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
-    - button "Copy"
-    - button "Good response"
-    - button "Bad response"
-    - button "Branch into a new conversation"
-    - text: {{clock}} Now give the same explanation to a human reader. {{clock}}
-    - button "Copy"
-    - status: Completed
-    - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - heading "Turn 2, user message" [level=2]
+    - text: Now give the same explanation to a human reader. {{clock}}
+    - button "Copy"
+    - status: Completed
+    - button "Completed in {{duration}}"
+    - heading "Turn 2, assistant response" [level=2]
+    - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Custom"': Custom

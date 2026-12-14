@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: poem.txt TXT 16B
     - button "reference-1.png, click to view original":
       - img "reference-1.png"
@@ -17,6 +18,7 @@
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: UPLOAD_ROUND_OK
     - button "Copy"
     - button "Good response"
@@ -24,6 +26,7 @@
     - button "Branch into a new conversation"
     - button "Usage 17.3K tok"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

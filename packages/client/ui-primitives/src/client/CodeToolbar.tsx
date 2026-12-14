@@ -38,10 +38,12 @@ interface CodeToolbarProps {
 export function CodeToolbar({ lang, title, status, labels, copyLabel, copiedLabel, copied, wrapped, onCopy, onWrap }: CodeToolbarProps) {
   const wrapLabel = wrapped ? labels.unwrapLabel : labels.wrapLabel
   const clipboardLabel = copied ? copiedLabel : copyLabel
+  const language = supportsHighlighting(lang) ? lang : undefined
+  const heading = [labels.codeLabel, language, title].filter(Boolean).join(' ')
   return (
     <div className={css.header} data-code-block-banner>
-      <div className={css.heading}>
-        <span className={css.language}>{supportsHighlighting(lang) ? lang : labels.codeLabel}</span>
+      <div className={css.heading} role="heading" aria-level={3} aria-label={heading}>
+        <span className={css.language}>{language ?? labels.codeLabel}</span>
         {title !== undefined && <span className={css.title} title={title}>{title}</span>}
       </div>
       <div className={css.actions}>

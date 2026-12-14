@@ -10,11 +10,13 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
     - button "Copy"
     - status: Stopped
     - button "Stopped" [disabled] [expanded]
     - button "Injected context"
+    - heading "Turn 1, interrupted response" [level=2]
     - paragraph: partial
     - text: Stopped
     - button "Copy"

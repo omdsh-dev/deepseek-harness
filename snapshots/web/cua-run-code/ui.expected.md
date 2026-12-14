@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Use cua_run_code to select test.fixture, retain its application and window objects, click Increment, and capture the window. In a second call reuse those objects and a retained counter, increment again, and report the observed count and available program tools. {{clock}}
     - button "Copy"
     - status: Completed
@@ -20,7 +21,7 @@
     - button "Context injection time-context"
     - button "Computer use ×6 Select and capture the fixture window" [expanded]
     - button "Source code" [expanded]
-    - text: typescript
+    - heading "Code block typescript" [level=3]: typescript
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "globalThis.visits = 1; var app = await cua.getApp(\"test.fixture\"); await app.sendKeyEvent(\"w\", \"down\"); var win = await app.getWindow('7'); await win.getAccessibilityTree(); await win.click(\"0\"); var screenshot = await win.getScreenshot(); inspect(JSON.stringify({ visits, bindings: Object.keys(tools), app: app.appHandle, window: win.windowId })); inspect(screenshot)"
@@ -46,12 +47,14 @@
     - button "Press mouse button"
     - button "Hold key down D"
     - button "Context injection cua-held-inputs CUA inputs remain held"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: "The retained application and window report Count: 2. The counter persisted across calls, and the program exposes only tools.cua. The screenshot was attached after the first call."
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

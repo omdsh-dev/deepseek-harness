@@ -10,6 +10,7 @@
     - tab "軌跡"
   - button "その他の会話ビュー"
   - tabpanel "チャット":
+    - heading "ターン 1、ユーザーメッセージ" [level=2]
     - text: "Using ONE run_code program: run bash `echo CODE_ROUND_OK`, then read the file missing.txt catching its error in the program. Use `inspect(...)` to display an object with both outcomes. Then reply DONE and stop. {{clock}}"
     - button "コピー"
     - status: 完了
@@ -29,12 +30,14 @@
     - text: 失敗
     - 'button "読み取り Error: cannot read \"{{cwd}}/workspace/missing.txt\": not found"'
     - button "思考 The program ran successfully. Let me now reply DONE as instructed."
+    - heading "ターン 1、アシスタントの回答" [level=2]
     - paragraph: DONE
     - button "コピー"
     - button "良い回答"
     - button "悪い回答"
     - button "新しい会話に分岐"
     - text: {{clock}}
+    - button "直近の完了した回答へ移動"
   - textbox "メッセージを送信するかタスクを実行、/ コマンド、@ ファイルやセッション"
   - button "ファイルを追加またはコマンドを実行"
   - 'button "アクセスモード、現在: ワークスペース書き込み"': ワークスペース書き込み

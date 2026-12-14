@@ -13,37 +13,46 @@
       - button "Jump to turn 1"
       - button "Jump to turn 2"
       - button "Jump to turn 3"
+    - heading "Turn 1, user message" [level=2]
     - text: "Use the read tool twice in one assistant message: read a.txt and b.txt. Then reply with the single word DONE and stop. {{clock}}"
     - button "Copy"
     - tooltip "Copy"
     - status: Stopped
     - button "Stopped" [disabled] [expanded]
     - button "Analysis completed"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: I will read both files before answering.
     - button "Read files"
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation" [disabled]
-    - text: Available only on the last message of a completed turn {{clock}} Now give the final answer. {{clock}}
+    - text: Available only on the last message of a completed turn {{clock}}
+    - heading "Turn 2, user message" [level=2]
+    - text: Now give the final answer. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}" [disabled]
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: DONE
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
-    - text: {{clock}} Keep this later input in the original conversation. {{clock}}
+    - text: {{clock}}
+    - heading "Turn 3, user message" [level=2]
+    - text: Keep this later input in the original conversation. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}" [disabled]
+    - heading "Turn 3, assistant response" [level=2]
     - paragraph: ORIGINAL ONLY
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

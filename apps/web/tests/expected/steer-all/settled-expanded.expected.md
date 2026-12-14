@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Use the ask_user_question tool to ask me exactly one question with id "checkpoint", question "Ready to continue?", header "Checkpoint", and options labeled "Yes" and "No". After I answer, reply with one short sentence acknowledging my answer and stop. {{clock}}
     - button "Copy"
     - status: Completed
@@ -29,12 +30,14 @@
     - button "Copy"
     - text: "Interjection: include the word ORANGE in your final reply. {{clock}}"
     - button "Copy"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: "Got it: BANANA and ORANGE."
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

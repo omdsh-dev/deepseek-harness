@@ -10,16 +10,19 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Reply exactly CHAT_PRESET_REQUEST_OK and stop. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: CHAT_PRESET_REQUEST_OK
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

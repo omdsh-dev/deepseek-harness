@@ -1,8 +1,45 @@
-.visuallyHidden {
+.visuallyHidden,
+.replyHeading,
+.jumpReply {
   position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
   width: 1px;
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+.replyHeading {
+  scroll-margin-block-start: 48px;
+}
+
+.replyHeading:focus,
+.jumpReply:focus {
+  z-index: 8;
+  width: fit-content;
+  max-width: 100%;
+  height: auto;
+  clip: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font: inherit;
+  color: var(--dsw-alias-label-primary);
+  background: var(--dsw-alias-button-floating-fill);
+  outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: 2px;
+}
+
+.replyHeading:focus {
+  position: static;
+}
+
+.jumpReply:focus {
+  inset-inline-start: 16px;
+  bottom: 16px;
+  padding: 6px 12px;
+  border-radius: var(--dsw-radius-sm);
+  pointer-events: auto;
 }

@@ -10,13 +10,16 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Begin your reply with the plain sentence "Reading the workspace now." as text, and in that same message call the bash tool with the command "echo alpha". After the tool result, reply with the single word DONE and stop. {{clock}}
     - button "Copy"
     - status: Stopped
     - button "Stopped" [disabled] [expanded]
     - button "Analysis completed"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: Reading the workspace now.
     - button "Ran commands"
+    - heading "Turn 1, interrupted response" [level=2]
     - paragraph: partial
     - text: Stopped
     - button "Copy"

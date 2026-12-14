@@ -8,6 +8,8 @@ import type { ChatNodeOwnerProps, ChatViewSlotProps, UseDisclosure, UsePresentat
 import type { AssistantBlock } from '../contract/snapshot.ts'
 import { markdownLabels } from '../markdown-labels.ts'
 import { ReasoningRow } from './ReasoningRow.tsx'
+import { hasAssistantReplyContent } from '../contract/assistant-content.ts'
+import a11yCss from './accessibility.module.css'
 import css from './AssistantMarkdown.module.css'
 
 /**
@@ -36,6 +38,8 @@ export interface AssistantMarkdownProps extends
   useDisclosure: UseDisclosure
   blocks: readonly AssistantBlock[]
   streaming: boolean
+  turn?: number
+  completed?: boolean
   /** Only finalized durable Assistant messages supply selection sources. */
   textInteractionSource?: boolean
   /** Frozen partial of an aborted turn: rendered with a stopped marker. */
@@ -56,7 +60,7 @@ export interface AssistantMarkdownProps extends
 
 /** Renders non-blank reasoning blocks as independent disclosures alongside the response. */
 export const AssistantMarkdown = memo(function AssistantMarkdown({
-  blocks, streaming, textInteractionSource = false, interrupted, loadImage, groupPart, useDisclosure,
+  blocks, turn, completed, streaming, textInteractionSource = false, interrupted, loadImage, groupPart, useDisclosure,
   reasoningHidden = false, usePresentation, revealProcess, mentions, renderSlot, useGroupAction, t,
 }: AssistantMarkdownProps) {
   // Stable per locale revision (t identity changes on switch): a fresh object
@@ -148,6 +152,11 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
   }
   return (
     <div className={css.root} data-streaming={streaming || undefined}>
+      {turn !== undefined && groupPart !== 'reasoning' && hasAssistantReplyContent(blocks) && (
+        <h2 className={a11yCss.replyHeading} tabIndex={-1} data-completed-reply={completed ? turn : undefined}>
+          {t(interrupted ? 'chat.stoppedHeading' : 'chat.replyHeading', { turn })}
+        </h2>
+      )}
       <div className={css.body}>
         {rendered}
         {interrupted && (groupPart === undefined || groupPart === 'response'

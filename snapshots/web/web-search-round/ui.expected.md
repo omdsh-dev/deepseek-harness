@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Use web_search once with queries ["DeepSeek Harness snapshot search","DeepSeek Harness multi-query search"]. Then reply exactly SEARCH_DONE and stop. {{clock}}
     - button "Copy"
     - status: Completed
@@ -19,12 +20,14 @@
     - button "Context injection skill-catalog"
     - button "Context injection time-context"
     - button "Search DeepSeek Harness snapshot search, DeepSeek Harness multi-query search"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: SEARCH_DONE
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

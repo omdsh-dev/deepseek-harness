@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: "Using ONE run_code program: run bash `echo CODE_ROUND_OK`, then read the file missing.txt catching its error in the program. Use `inspect(...)` to display an object with both outcomes. Then reply DONE and stop. {{clock}}"
     - button "Copy"
     - status: Completed
@@ -29,12 +30,14 @@
     - text: Failed
     - 'button "Read Error: cannot read \"{{cwd}}/workspace/missing.txt\": not found"'
     - button "Think The program ran successfully. Let me now reply DONE as instructed."
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: DONE
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

@@ -127,7 +127,7 @@ export function useTreeKeyboardNavigation(): TreeKeyboardNavigationProps {
       event.preventDefault()
       item.click()
       return
-    } else if (event.key.length === 1 && !event.altKey && !event.ctrlKey && !event.metaKey) {
+    } else if (event.key.length === 1) {
       const now = Date.now()
       const previous = now - typeAhead.current.lastAt <= 500 ? typeAhead.current.value : ''
       const buffered = `${previous}${event.key}`.toLocaleLowerCase()

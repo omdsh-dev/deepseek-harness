@@ -13,6 +13,7 @@
       - button "Jump to turn 1"
       - button "Jump to turn 2"
     - button "Start of conversation" [disabled]
+    - heading "Turn 1, user message" [level=2]
     - text: "Use the read tool twice in one assistant message: read a.txt and b.txt. Then reply with the single word DONE and stop. {{clock}}"
     - button "Copy"
     - status: Completed
@@ -26,6 +27,7 @@
       - text: Read
       - button "b.txt"
     - button "Think Both files have been read. a.txt contains \"alpha\" and b.txt contains \"beta\". I'll now reply with DONE as instructed."
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: DONE
     - button "Copy"
     - button "Good response"
@@ -36,6 +38,7 @@
     - status: Completed
     - button "Completed in {{duration}}" [disabled]
     - button "Context injection AGENTS.md"
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

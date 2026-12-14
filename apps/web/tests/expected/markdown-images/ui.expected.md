@@ -9,10 +9,12 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Show the Markdown image policy. {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}" [disabled]
+    - heading "Turn 1, assistant response" [level=2]
     - heading "Markdown images" [level=2]
     - paragraph:
       - 'button "View full image: Remote test image"':
@@ -109,6 +111,7 @@
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
     - button "Back to bottom"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"

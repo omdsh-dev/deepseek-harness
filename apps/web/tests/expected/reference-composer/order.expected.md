@@ -9,6 +9,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Research notes what changed? Referenced session · Research notes {{clock}}
     - button "Copy"
     - status: Completed
