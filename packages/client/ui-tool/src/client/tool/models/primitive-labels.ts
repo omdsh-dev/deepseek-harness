@@ -43,6 +43,8 @@ export function diffBlockLabels(t: T): DiffBlockLabels {
     ...codeToolbarLabels(t),
     copy: t('copy'),
     copied: t('copied'),
+    added: t('diff.added'),
+    removed: t('diff.removed'),
     collapseAria: t('diff.collapseAria'),
     expandAria: count => t('diff.expandAria', { count }),
     collapse: t('collapse'),

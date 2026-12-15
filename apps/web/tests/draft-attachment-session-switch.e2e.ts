@@ -94,6 +94,13 @@ describe.skipIf(MODE === 'record')('web e2e: draft attachment across a session s
       () => page.locator('[data-composer-input]').first().innerText(),
       { timeout: 10_000 },
     ).toContain(DRAFT_TEXT)
+    const remove = page.locator(RAIL).locator('[data-attachment-remove]')
+    await remove.focus()
+    await page.keyboard.press('Enter')
+    await expect.poll(() => page.locator(RAIL).count()).toBe(0)
+    const composer = page.locator('[data-composer-input]').first()
+    await expect.poll(async () => await composer.evaluate(element => element.contains(document.activeElement))).toBe(true)
+    expect(await composer.innerText()).toContain(DRAFT_TEXT)
     expect(tripwire.pageErrors).toEqual([])
   })
 })

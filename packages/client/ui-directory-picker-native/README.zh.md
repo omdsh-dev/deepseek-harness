@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用本包
 
+取消选择文件夹或遇到错误时，如果原控件仍在且焦点已退回文档正文，焦点会回到原控件。已撤回请求的迟到结果会被忽略。
+
 只组合 web-app bundle。它的名册已经包含本 Factory；bundle 里的自适应 `directory-picker` 行负责挂载后端，[`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.zh.md) 的浏览器半部在解析为 `native` 的 Host 上选中本 Factory。在自适应行旁边再加一个具体后端行会立刻报错（`directoryPicker` 服务重复）。当工作区添加或选择器流程发起目录请求时，用户看到操作系统的文件夹对话框；拾取的路径被工作区流程采纳，取消则关闭对话框。
 
 在本地 Electron 应用中，此流程使用 preload 提供的窄目录选择接口。取消和失败都不会改用 Host 选择器重试。普通 Web 使用 Host 调用；独立的浏览组合始终列出 Host 目录。

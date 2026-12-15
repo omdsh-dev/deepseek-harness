@@ -87,6 +87,8 @@ export interface ComposerAttachmentsOwnerProps {
   onAddFiles: (files: readonly File[], directories?: ReadonlySet<File>) => void
   /** Remove one draft attachment through the Conversation service. */
   onRemoveAttachment: (id: DraftAttachmentId) => void
+  /** Return keyboard focus after the last focused remove button disappears. */
+  focusComposer?: () => void
   /** Current per-draft upload states for file-kind attachments. */
   uploads: DraftFileUploads
   /** Restart one failed file upload. */

@@ -64,6 +64,8 @@ function SettingsPanel({ rows, renderSlot, renderFactorySlot, activeId, onSelect
   // projection falls back to the first row when the id is gone.
   const active = rows.find(r => r.id === wanted)?.id ?? rows[0]?.id
   const titleId = useId()
+  const sectionId = useId()
+  const contentId = useId()
 
   const panel = useRef<HTMLDivElement>(null)
   useModalLayer(panel, true, onClose)
@@ -80,13 +82,33 @@ function SettingsPanel({ rows, renderSlot, renderFactorySlot, activeId, onSelect
             navigation and the active section the second. */}
         <div className={css.navTitle} id={titleId} tabIndex={-1}
           data-modal-autofocus={active === undefined ? '' : undefined}>{renderSlot('settings.header', {})}</div>
-        <nav className={css.nav}>
+        <nav className={css.nav} aria-labelledby={titleId}
+          onKeyDown={(event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.nativeEvent.isComposing) return
+            if (!(event.target instanceof HTMLButtonElement)) return
+            const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('button[aria-controls]:enabled'))
+            const index = buttons.indexOf(event.target)
+            if (index < 0) return
+            let next: number
+            switch (event.key) {
+              case 'ArrowDown': next = (index + 1) % buttons.length; break
+              case 'ArrowUp': next = (index + buttons.length - 1) % buttons.length; break
+              case 'Home': next = 0; break
+              case 'End': next = buttons.length - 1; break
+              default: return
+            }
+            event.preventDefault()
+            buttons[next]?.focus()
+          }}
+        >
           <div className={css.navList}>
             {rows.map(row => (
               <button
                 key={row.id}
                 type="button"
                 className={clsx(css.navCell, row.id === active && css.active)}
+                id={row.id === active ? sectionId : undefined}
+                aria-controls={contentId}
                 aria-current={row.id === active ? 'true' : undefined}
                 data-modal-autofocus={row.id === active ? '' : undefined}
                 onFocus={(event) => { event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }}
@@ -109,7 +131,8 @@ function SettingsPanel({ rows, renderSlot, renderFactorySlot, activeId, onSelect
             <span className={css.hiddenLabel}>{renderSlot('settings.close', {})}</span>
           </button>
         </div>
-        <div className={css.options}>
+        <div className={css.options} id={contentId} role={active === undefined ? undefined : 'group'}
+          aria-labelledby={active === undefined ? undefined : sectionId}>
           {active !== undefined && renderFactorySlot('settings.section.view', { id: active, close: onClose })}
         </div>
       </div>

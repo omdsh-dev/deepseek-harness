@@ -476,6 +476,7 @@ export const InputBar = memo(function InputBar({
           canAcceptDrop,
           onAddFiles: intakeFiles,
           onRemoveAttachment: (id) => { removeAttachment?.(id) },
+          focusComposer: () => { if (editor !== null) focusDraftEditor(editor, revealSelection) },
           uploads,
           onRetryFile: (id) => { retryFileUpload?.(id) },
           uploadFailureText: reason => attachmentErrorText(t, reason, imageLimits),

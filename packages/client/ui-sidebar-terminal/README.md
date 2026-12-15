@@ -25,6 +25,8 @@ Choose an installed shell from the right sidebar's Start page to run commands in
 <a id="use-this-package"></a>
 ## Use this package
 
+Visible terminals expose xterm rows and the read-only state of the input. The screen reader can browse restored rows after a snapshot loads. Background tabs suspend the accessibility tree. Tab still completes shell commands. Press Shift+Escape to leave the input, then Shift+Tab to reach the previous control.
+
 Terminal tab titles reuse the shared 16px Regular terminal prompt glyph.
 
 The `terminal.new` command creates a separate terminal in the focused dock pane, replacing a guide and retaining existing content pages. From the conversation or a floating content page, it uses the active dock pane. The guide card right-aligns the current effective shortcut as unboxed text without a duplicate tooltip. Windows and macOS Web use the [shortcut service’s platform defaults](../shortcuts/README.md); Linux Web leaves the command unbound by default.

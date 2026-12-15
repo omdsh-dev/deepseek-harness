@@ -17,7 +17,7 @@ const fake = vi.hoisted(() => ({
   dimensions: { cols: 120, rows: 40 } as { cols: number; rows: number } | undefined,
 }))
 class FakeTerminal {
-  options: { disableStdin?: boolean; theme?: ITheme; fontFamily?: string; fontSize?: number }
+  options: { screenReaderMode?: boolean; disableStdin?: boolean; theme?: ITheme; fontFamily?: string; fontSize?: number }
   textarea: HTMLTextAreaElement | undefined = document.createElement('textarea')
   /** Every data subscriber; the emulator sends each delivery to all of them. */
   readonly dataListeners: ((data: string) => void)[] = []
@@ -157,6 +157,32 @@ it('shows only the terminal screen while connected and detaches on unmount', () 
   expect(h.view.container.querySelector('header')).toBeNull()
   h.view.unmount()
   expect(h.detach).toHaveBeenCalledOnce()
+})
+
+it('exposes visible terminal rows, describes read-only input and suspends hidden output', () => {
+  const state = { ...idle, info, phase: 'connected' as const, writable: true }
+  const h = mount(state)
+  const terminal = fake.terminals[0]!
+  expect(terminal.options.screenReaderMode).toBe(true)
+  expect(terminal.textarea?.getAttribute('aria-readonly')).toBe('false')
+  h.update(state, false)
+  expect(terminal.options.screenReaderMode).toBe(false)
+  h.update({ ...state, writable: false }, true)
+  expect(terminal.options.screenReaderMode).toBe(true)
+  expect(terminal.textarea?.getAttribute('aria-readonly')).toBe('true')
+  h.view.unmount()
+})
+
+it('leaves input on Shift+Escape without sending an escape sequence or intercepting plain Escape', () => {
+  const h = mount({ ...idle, info, phase: 'connected', writable: true })
+  const input = h.view.getByRole('textbox', { name: en.title })
+  input.focus()
+  expect(input.getAttribute('aria-description')).toBe(en.leaveInput)
+  expect(fireEvent.keyDown(input, { key: 'Escape' })).toBe(true)
+  expect(fireEvent.keyDown(input, { key: 'Escape', shiftKey: true })).toBe(false)
+  expect(document.activeElement).toBe(h.view.getByRole('group', { name: en.title }))
+  expect(h.model.write).not.toHaveBeenCalled()
+  h.view.unmount()
 })
 
 it('keeps one emulator across rename and locale updates, applies snapshots and output once, and releases listeners', () => {
@@ -304,15 +330,40 @@ it('stops considering a commit once its keystroke ends', async () => {
   const terminal = fake.terminals[0]!
   fireEvent.keyDown(terminal.textarea!, { key: ' ', code: 'Space', keyCode: 229 })
   fireEvent.keyUp(terminal.textarea!, { key: ' ', code: 'Space', keyCode: 229 })
-  // xterm delivers such an insertion itself once its own keystroke gate has cleared.
+  // In ordinary mode xterm handles the insertion after keyup.
+  terminal.options.screenReaderMode = false
   imeInsert(terminal.textarea!, { data: ' ' })
   await flushTimers()
   expect(h.model.write).not.toHaveBeenCalled()
   h.view.unmount()
 })
 
-it('ignores an insertion that no composition key preceded', async () => {
+it('leaves direct input to xterm outside screen reader mode', async () => {
   const h = mount({ ...idle, info, phase: 'connected', writable: true })
+  fake.terminals[0]!.options.screenReaderMode = false
+  imeInsert(fake.terminals[0]!.textarea!, { data: 'a' })
+  await flushTimers()
+  expect(h.model.write).not.toHaveBeenCalled()
+  h.view.unmount()
+})
+
+it('passes direct screen reader insertions once without repeating physical keys', async () => {
+  const h = mount({ ...idle, info, phase: 'connected', writable: true })
+  const terminal = fake.terminals[0]!
+  imeInsert(terminal.textarea!, { data: '中文' })
+  await Promise.resolve()
+  expect(h.model.write).toHaveBeenCalledExactlyOnceWith('中文', false)
+  fireEvent.keyDown(terminal.textarea!, { key: 'a', code: 'KeyA', keyCode: 65 })
+  terminal.emitData('a')
+  imeInsert(terminal.textarea!, { data: 'a' })
+  await flushTimers()
+  expect(h.model.write).toHaveBeenCalledTimes(2)
+  h.view.unmount()
+})
+
+it('does not send a direct insertion after a standard keydown', async () => {
+  const h = mount({ ...idle, info, phase: 'connected', writable: true })
+  fireEvent.keyDown(fake.terminals[0]!.textarea!, { key: 'a', keyCode: 65 })
   imeInsert(fake.terminals[0]!.textarea!, { data: 'a' })
   await flushTimers()
   expect(h.model.write).not.toHaveBeenCalled()

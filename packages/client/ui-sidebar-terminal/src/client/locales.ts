@@ -9,6 +9,7 @@ declare module '@deepseek-ai/dsh-client-ui-slots/client' {
 
 /** Simplified Chinese terminal copy. */
 export const zh = {
+  leaveInput: '按 Shift+Escape 离开终端输入，再按 Shift+Tab 返回前一个控件。',
   'shortcut.noSession': '请先选择会话',
   recoveryFailed: '恢复终端失败：{message}', retryRecovery: '重试恢复终端',
   shell: '选择 Shell', shellLoading: '正在读取 Shell…', shellEmpty: '没有可用的 Shell', description: '在会话工作区运行命令',
@@ -35,6 +36,7 @@ export const zh = {
 
 /** English terminal copy. */
 export const en = {
+  leaveInput: 'Press Shift+Escape to leave terminal input, then Shift+Tab to reach the previous control.',
   'shortcut.noSession': 'Select a session first',
   recoveryFailed: 'Terminal recovery failed: {message}', retryRecovery: 'Retry terminal recovery',
   shell: 'Choose shell', shellLoading: 'Loading shells…', shellEmpty: 'No shells available', description: 'Run commands in the Session workspace',
@@ -61,6 +63,7 @@ export const en = {
 
 /** Japanese copy, checked against the English keys. */
 export const ja = {
+  leaveInput: 'Shift+Escape で端末入力を離れ、Shift+Tab で前のコントロールに戻ります。',
   'shortcut.noSession': '先にセッションを選択してください',
   'recoveryFailed': 'ターミナルの復元に失敗しました: {message}',
   'retryRecovery': 'ターミナルの復元を再試行',
@@ -102,6 +105,7 @@ export const ja = {
 
 /** Spanish dictionary, checked against the English keys. */
 export const es = {
+  leaveInput: 'Pulsa Shift+Escape para salir de la entrada y Shift+Tab para ir al control anterior.',
   'shortcut.noSession': 'Seleccione una sesión primero',
   recoveryFailed: 'Falló la recuperación del terminal: {message}', retryRecovery: 'Reintentar la recuperación del terminal',
   shell: 'Elige concha', shellLoading: 'Cargando proyectiles…', shellEmpty: 'No hay conchas disponibles', description: 'Ejecutar comandos en el espacio de trabajo de sesión',
@@ -128,6 +132,7 @@ export const es = {
 
 /** French dictionary, checked against the English keys. */
 export const fr = {
+  leaveInput: 'Appuyez sur Shift+Escape pour quitter la saisie, puis sur Shift+Tab pour revenir à la commande précédente.',
   'shortcut.noSession': "Sélectionnez d'abord une session",
   recoveryFailed: 'Échec de la récupération du terminal : {message}', retryRecovery: 'Réessayez la récupération du terminal',
   shell: 'Choisissez la coque', shellLoading: 'Chargement des obus…', shellEmpty: 'Aucune coquille disponible', description: 'Exécuter des commandes dans l’espace de travail de la session',
@@ -154,6 +159,7 @@ export const fr = {
 
 /** German dictionary, checked against the English keys. */
 export const de = {
+  leaveInput: 'Mit Shift+Escape die Eingabe verlassen, dann mit Shift+Tab zum vorherigen Steuerelement wechseln.',
   'shortcut.noSession': 'Wählen Sie zunächst eine Sitzung aus',
   recoveryFailed: 'Terminalwiederherstellung fehlgeschlagen: {message}', retryRecovery: 'Versuchen Sie die Terminalwiederherstellung erneut',
   shell: 'Wählen Sie Shell', shellLoading: 'Granaten werden geladen…', shellEmpty: 'Keine Muscheln verfügbar', description: 'Führen Sie Befehle im Sitzungsarbeitsbereich aus',
@@ -180,6 +186,7 @@ export const de = {
 
 /** Russian dictionary, checked against the English keys. */
 export const ru = {
+  leaveInput: 'Нажмите Shift+Escape для выхода из ввода, затем Shift+Tab для перехода к предыдущему элементу.',
   'shortcut.noSession': 'Сначала выберите сеанс',
   recoveryFailed: 'Восстановление терминала не удалось: {message}', retryRecovery: 'Повторить попытку восстановления терминала',
   shell: 'Выбрать оболочку', shellLoading: 'Загрузка снарядов…', shellEmpty: 'Нет доступных ракушек', description: 'Запуск команд в рабочей области сеанса',
@@ -206,6 +213,7 @@ export const ru = {
 
 /** Portuguese dictionary, checked against the English keys. */
 export const pt = {
+  leaveInput: 'Pressione Shift+Escape para sair da entrada e Shift+Tab para voltar ao controle anterior.',
   'shortcut.noSession': 'Selecione uma sessão primeiro',
   recoveryFailed: 'Falha na recuperação do terminal: {message}', retryRecovery: 'Tentar novamente a recuperação do terminal',
   shell: 'Escolha a concha', shellLoading: 'Carregando conchas…', shellEmpty: 'Não há conchas disponíveis', description: 'Execute comandos no espaço de trabalho Sessão',
