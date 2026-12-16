@@ -13,10 +13,12 @@
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph:
       - text: Since the user has explicitly asked me not to read or write any files and to go straight to planning, I'll proceed with
       - code: exit_plan_mode
       - text: .
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: DONE
     - 'button "Open plan: Add `--greeting` flag to CLI"': "Add `--greeting` flag to CLI Plan · Markdown Open"
     - button "Copy"
@@ -24,6 +26,7 @@
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

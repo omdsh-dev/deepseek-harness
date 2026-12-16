@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Begin your reply with the plain sentence "Reading the workspace now." as text, and in that same message call the bash tool with the command "echo alpha". After the tool result, reply with the single word DONE and stop. {{clock}}
     - button "Copy"
     - tooltip "Copy"
@@ -17,8 +18,10 @@
     - button "Context injection skill-catalog"
     - button "Context injection time-context"
     - button "Think The user wants me to begin with \"Reading the workspace now.\" and call bash with \"echo alpha\" in the same message. Then after the tool result, reply with the single word DONE and stop."
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: Reading the workspace now.
     - button "Bash Print alpha to stdout"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: partial
     - status: Deep diving
     - text: Deep diving for {{duration}} ···

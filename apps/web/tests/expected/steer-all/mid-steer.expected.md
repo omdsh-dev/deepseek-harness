@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Use the ask_user_question tool to ask me exactly one question with id "checkpoint", question "Ready to continue?", header "Checkpoint", and options labeled "Yes" and "No". After I answer, reply with one short sentence acknowledging my answer and stop. {{clock}}
     - button "Copy"
     - button "Context injection runtime-context"

@@ -11,6 +11,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Inspect the protected operation, but do not run it unless authorized. {{clock}}
     - button "Copy"
     - status: Completed
@@ -43,6 +44,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Inspect the protected operation, but do not run it unless authorized. {{clock}}
     - button "Copy"
     - status: Completed

@@ -37,16 +37,17 @@
     - 'button "Think The random pick for turn 1 is `packages/context/session-reference`. Now I''ll output its file structure. Let me get the file tree."'
     - button "Bash List all files in session-reference package"
     - 'button "Think Turn 1 is done. Per the objective: \"你做完一个turn之后，直接输出内容，停止\" — after finishing a turn, directly output the content and stop. The system will open another turn."'
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph:
       - strong: Turn 1 / 2
       - text: — 随机选中的包：
       - code: packages/context/session-reference
       - text: 📦
-    - text: Code block
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: session-reference ├── README.md ├── package.json ├── src │ ├── index.ts │ └── uri.ts └── tests └── session-reference.spec.ts
-    - text: Code block
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "session-reference/ ├── README.md # 包说明文档 ├── package.json # 包元数据与依赖声明 ├── src/ │ ├── index.ts # 入口，导出公共 API │ └── uri.ts # 会话引用 URI 相关实现 └── tests/ └── session-reference.spec.ts # 单元测试"
@@ -68,16 +69,17 @@
     - button "Bash Re-roll excluding the package from turn 1"
     - button "Bash List all files in token-meter package"
     - 'button "Think This is turn 2 of 2. I''ve output the file structure for `packages/llm/token-meter`. Both turns are done. I should output the content, stop, and then mark the goal as complete since both turns are finished."'
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph:
       - strong: Turn 2 / 2
       - text: — 随机选中的包：
       - code: packages/llm/token-meter
       - text: 📦
-    - text: Code block
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: token-meter ├── README.md ├── package.json ├── src │ └── index.ts └── tests └── token-meter.spec.ts
-    - text: Code block
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "token-meter/ ├── README.md # 包说明文档 ├── package.json # 包元数据与依赖声明 ├── src/ │ └── index.ts # 入口，导出公共 API（token 计量逻辑） └── tests/ └── token-meter.spec.ts # 单元测试"
@@ -89,10 +91,12 @@
       - text: ）。这一轮到此结束。
     - button "Updated the plan" [expanded]
     - button "View goal 做两个turn，每个turn输出随机一个包的文件结构。注意你做完一个turn之后，直接输出内容，停止，我们的系统会帮你再开一个turn，你看着做一个类似的"
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: 两个 turn 均已完成，目标达成，标记 goal 为完成。
     - button "Updated the plan" [expanded]
     - button "Update goal 做两个turn，每个turn输出随机一个包的文件结构。注意你做完一个turn之后，直接输出内容，停止，我们的系统会帮你再开一个turn，你看着做一个类似的"
     - 'button "Context injection tool-goal complete: 做两个turn，每个turn输出随机一个包的文件结构。注意你做完一个turn之后，直接输出内容，停止，我们的系统会帮你再开一个turn，你看着做一个类似的"'
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: 两个 turn 都完成了 ✅
     - paragraph:
       - strong: 总结：
@@ -101,7 +105,8 @@
         - strong: Turn 1
         - text: — 随机选中
         - code: packages/context/session-reference
-        - text: ，输出了文件结构： Code block
+        - text: ，输出了文件结构：
+        - heading "Code block" [level=3]
         - button "Wrap lines" [pressed]
         - button "Copy"
         - code: session-reference/ ├── README.md ├── package.json ├── src/ │ ├── index.ts │ └── uri.ts └── tests/ └── session-reference.spec.ts
@@ -109,7 +114,8 @@
         - strong: Turn 2
         - text: — 随机选中
         - code: packages/llm/token-meter
-        - text: ，输出了文件结构： Code block
+        - text: ，输出了文件结构：
+        - heading "Code block" [level=3]
         - button "Wrap lines" [pressed]
         - button "Copy"
         - code: token-meter/ ├── README.md ├── package.json ├── src/ │ └── index.ts └── tests/ └── token-meter.spec.ts
@@ -148,6 +154,7 @@
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
     - button "Back to bottom"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"

@@ -13,6 +13,7 @@
       - button "Jump to turn 1"
       - button "Jump to turn 2"
       - button "Jump to turn 3"
+    - heading "Turn 1, user message" [level=2]
     - text: "Use only Cordis tools. First call cordis_inspect_self with no arguments. Then call cordis_define with plugin kind \"new\", idPrefix \"snap\", name \"snapshot noop\", purpose \"does nothing, for the snapshot\", code.host exactly \"return { name: \\\"snapshot-noop\\\", apply(ctx) {} }\" and code.client exactly \"return { inject: [\\\"slots\\\"], apply(ctx) { ctx.slots.register({ name: \\\"shell.overlay\\\", id: \\\"snapshot-probe\\\" }, () => React.createElement(\\\"div\\\", { \\\"data-snapshot-probe\\\": \\\"loaded\\\" })) } }\". Read its returned pluginId and packageId, then call cordis_run with those exact IDs and mode \"run\". After the run request returns, reply exactly CORDIS_UI_READY and stop. 9/1 {{clock}}"
     - button "Copy"
     - status: Completed
@@ -38,6 +39,7 @@
     - button "Inspect"
     - text: snap-1/pkg-1 is awaiting user approval (run-1).
     - button "Think The activation request has been submitted, so I will return the requested readiness marker."
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: CORDIS_UI_READY
     - button "Copy"
     - button "Good response"
@@ -49,12 +51,15 @@
       - time: 9/1 {{clock}}
     - status: Completed
     - button "Completed in {{duration}}" [disabled]
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: The Cordis Plugin is running.
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
-    - text: 9/1 {{clock}} Use only Cordis tools. Call cordis_stop with pluginId "snap-1". After it succeeds, reply exactly CORDIS_UI_DONE and stop. 9/1 {{clock}}
+    - text: 9/1 {{clock}}
+    - heading "Turn 3, user message" [level=2]
+    - text: Use only Cordis tools. Call cordis_stop with pluginId "snap-1". After it succeeds, reply exactly CORDIS_UI_DONE and stop. 9/1 {{clock}}
     - button "Copy"
     - status: Completed
     - button "Completed in {{duration}}" [expanded]
@@ -62,12 +67,14 @@
     - text: Stop Cordis Plugin snap-1
     - button "Inspect"
     - text: Dynamic Plugin snap-1 is stopped; its definition and versions remain.
+    - heading "Turn 3, assistant response" [level=2]
     - paragraph: CORDIS_UI_DONE
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: 9/1 {{clock}}
+    - button "Jump to latest completed assistant response"
     - button "Back to bottom"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"

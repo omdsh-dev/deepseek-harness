@@ -14,6 +14,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Give one concrete event sourcing example. {{clock}}
     - button "Copy"
     - status: Completed

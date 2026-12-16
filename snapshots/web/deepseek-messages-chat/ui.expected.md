@@ -10,10 +10,12 @@
     - tab "轨迹"
   - button "更多会话视图"
   - tabpanel "对话":
+    - heading "第 1 轮，用户消息" [level=2]
     - text: 只回复 MESSAGES_WEB_READY，不调用工具。 {{clock}}
     - button "复制"
     - status: 已完成
     - button "已完成，用时 {{duration}}"
+    - heading "第 1 轮，助手回复" [level=2]
     - paragraph: MESSAGES_WEB_READY
     - button "复制"
     - button "好的回答"
@@ -21,6 +23,7 @@
     - button "在新对话中分支"
     - button "用量 8.2K tok"
     - text: {{clock}}
+    - button "跳到最新一条完整助手回复"
   - textbox "发消息或创建任务, / 调用指令, @ 文件或对话"
   - button "添加文件或调用指令"
   - button "访问模式，当前：工作区内修改": 工作区内修改

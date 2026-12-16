@@ -9,6 +9,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: "Assemble the link gallery: write the report and styles, inspect the sources, and summarize. {{clock}}"
     - button "Copy"
     - status: Completed
@@ -107,6 +108,7 @@
     - button "Tool call design_tokens_sync · design-platform.css" [expanded]
     - text: "IN { \"source\": \"design-platform.css\", \"dryRun\": false } OUT {\"synced\":true,\"tokens\":12}"
     - button "Inspect"
+    - heading "Turn 1, assistant response" [level=2]
     - heading "Link gallery" [level=2]
     - paragraph:
       - text: "Docs:"
@@ -169,6 +171,7 @@
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
     - button "Back to bottom"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"

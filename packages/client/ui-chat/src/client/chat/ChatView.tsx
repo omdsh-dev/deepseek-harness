@@ -19,10 +19,10 @@ import { TurnNavigator } from './TurnNavigator.tsx'
 import { ChatAside } from './ChatAside.tsx'
 import { mergeTurnRailItems } from './turn-rail-items.ts'
 import { useTextInteraction } from './text-interaction.ts'
-import a11yCss from './accessibility.module.css'
 import { useChatScroll } from './use-chat-scroll.ts'
 import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+import a11yCss from './accessibility.module.css'
 import css from './ChatView.module.css'
 
 /** Host/OS refusal text for the file-open dialog; empty throws keep a locale fallback. */
@@ -64,7 +64,7 @@ const MOTION_TAIL_MS = 800
  * ordered business Node crosses the keyed renderer seat.
  */
 export function ChatView({
-  useSession, useChat, useConversation, useSessions, useSessionStatus, renderSlot,
+  useSession, useChat, useConversation, useSessions, renderSlot,
   sessionId, openFile, openExternalLink, resolveFilePath, useContextMenu,
   loadOlder, consumeOlder, loadThrough, loadImage, inspectCall, inspectRequest, chatScroll, forkAt,
   usePresentation, useProjection, useInteractionIds, dispatchInteraction, t, fileDrag,
@@ -142,7 +142,6 @@ export function ChatView({
     return () => { clearTimeout(timer) }
   }, [running, deferCompletedTurns])
   const openState = useSession(s => s.openState)
-  const request = useSessionStatus(state => state.get(sessionId)?.pendingInteraction)
   const openError = useSession(s => s.openError)
   const loadingOlder = useSession(s => s.loadingOlder)
   const historyLoadStatus = useSession(s => s.historyLoadStatus)
@@ -236,6 +235,12 @@ export function ChatView({
     loadedTurns: turnNavigationItems,
     transcriptView,
   })
+  const latestReply = useChat(snapshot => snapshot.timeline.turnOrder.findLast((number) => {
+    const turn = snapshot.timeline.turns.get(number)
+    if (turn?.end?.data.reason.kind !== 'completed') return false
+    const tail = turn.data.get('turn-tail')
+    return tail?.branchUnavailable === false && tail.closing?.status === 'settled'
+  }))
   const { listRef } = scroll
   const focusTranscript = useCallback(() => { listRef.current?.focus({ preventScroll: true }) }, [listRef])
   const interactionSurfaceRef = useRef<HTMLDivElement>(null)
@@ -245,7 +250,6 @@ export function ChatView({
 
   return (
     <div className={css.frame}>
-      <RequestAnnouncement key={sessionId} request={request} ready={openState === 'open'} t={t} />
       {scroll.initialized && (
         <TurnNavigator
           items={railItems}
@@ -317,6 +321,17 @@ export function ChatView({
           <div className={css.turnSpacer} data-chat-turn-spacer aria-hidden="true" />
         </div>
       </div>
+      {latestReply !== undefined && (
+        <div className={css.toBottomSlot}>
+          <button type="button" className={a11yCss.jumpReply} onClick={() => {
+            const heading = scroll.columnRef.current?.querySelector<HTMLElement>(`[data-completed-reply="${latestReply}"]`)
+            heading?.focus({ preventScroll: true })
+            heading?.scrollIntoView({ block: 'start', behavior: 'instant' })
+          }}>
+            {t('chat.jumpReply')}
+          </button>
+        </div>
+      )}
       {!scroll.followingTail && (
         <div className={css.toBottomSlot}>
           <button
@@ -366,38 +381,5 @@ function FileOpenErrorDialog({
         </>
       )}
     />
-  )
-}
-
-/** Announce a new actionable request once, without reading arguments or replaying history. */
-function RequestAnnouncement({ request, ready, t }: {
-  request: { readonly key: string; readonly kind: string } | undefined
-  ready: boolean
-  t: ChatViewSlotProps['t']
-}) {
-  const actionable = ready && request !== undefined
-    && !('review' in request && request.review !== undefined)
-    && !('answerable' in request && request.answerable === false)
-  const key = actionable ? request.key : undefined
-  const previous = useRef({ ready, key })
-  const [announced, setAnnounced] = useState<string>()
-  useEffect(() => {
-    const prior = previous.current
-    previous.current = { ready, key }
-    if (prior.ready && prior.key !== key) setAnnounced(key)
-    if (!ready) setAnnounced(undefined)
-  }, [ready, key])
-  function label(kind: string) {
-    switch (kind) {
-      case 'approval': return t('chat.attention.approval')
-      case 'question': return t('chat.attention.question')
-      case 'plan-review': return t('chat.attention.plan')
-      default: return t('chat.attention.other')
-    }
-  }
-  return (
-    <div className={a11yCss.visuallyHidden} data-chat-announcer="" aria-live="polite" aria-atomic="true">
-      {actionable && key === announced && <span key={key}>{label(request.kind)}</span>}
-    </div>
   )
 }

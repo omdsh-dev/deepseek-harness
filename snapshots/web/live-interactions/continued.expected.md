@@ -13,6 +13,7 @@
     - navigation "Turn navigation":
       - button "Jump to turn 1"
       - button "Jump to turn 2"
+    - heading "Turn 1, user message" [level=2]
     - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
     - button "Copy"
     - status: Failed
@@ -26,12 +27,14 @@
     - text: plan Plan mode on. Use /plan off to leave. plan Plan mode off. Requested to continue generation
     - status: Completed
     - button "Completed in {{duration}}"
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

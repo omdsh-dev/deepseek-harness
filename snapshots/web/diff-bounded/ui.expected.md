@@ -2,7 +2,7 @@
   - text: Edit
   - button "large.txt"
   - text: 4KB +130 -130
-- text: Code block
+- heading "Code block" [level=3]
 - button "Wrap lines"
 - button "Copy"
 - text: large.txt - shared heading - old setting 0 - old setting 1 - old setting 2

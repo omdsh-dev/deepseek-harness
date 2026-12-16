@@ -9,6 +9,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: Use the web_fetch tool exactly once to fetch http://public.test:43117/menu.html, then reply with exactly DONE. Do not describe the content. 7/26 {{clock}}
     - button "Copy"
     - status: Completed
@@ -21,12 +22,14 @@
     - text: "OUT Error: web fetch failed: the connection was interrupted (UND_ERR_SOCKET): other side closed"
     - button "Inspect"
     - button "Think The user asked me to fetch the URL, then reply with exactly \"DONE\". I've fetched it. Now I just reply with \"DONE\"."
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph: DONE
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
     - text: 7/26 {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

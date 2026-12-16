@@ -10,6 +10,7 @@
     - tab "Trajectory"
   - button "More conversation views"
   - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
     - text: "Use one run_code program to do the following in order. Call present for missing.txt and catch its error without creating that file. Use bash to run exactly `printf \"DELIVERED_REPORT\\n\" > report.txt; printf \"DELIVERED_NOTE\\n\" > 说明.txt`. Call present for report.txt and 说明.txt. After present succeeds, deliberately throw the string \"AFTER_PRESENT\" (not an Error object) from that same run_code program. Do not retry the program or create any other files. Finish by mentioning `report.txt` and `说明.txt` in inline code, and put PRESENT_DONE in a separate paragraph. {{clock}}"
     - button "Copy"
     - status: Completed
@@ -26,6 +27,7 @@
     - button "Bash Write DELIVERED_REPORT and DELIVERED_NOTE to files"
     - button "Present files Delivered report.txt, 说明.txt"
     - button "Think The program ran as intended:"
+    - heading "Turn 1, assistant response" [level=2]
     - paragraph:
       - text: "The single program ran exactly as ordered:"
       - code: present
@@ -57,6 +59,7 @@
     - button "Branch into a new conversation"
     - button "Usage 19K tok"
     - text: {{clock}}
+    - button "Jump to latest completed assistant response"
   - textbox "Message or run a task, / commands, @ files or sessions"
   - button "Add files or run commands"
   - 'button "Access mode, current: Workspace Write"': Workspace Write

@@ -206,7 +206,7 @@
             - text: Input schema
             - list:
               - listitem:
-                - text: json
+                - heading "Code block json" [level=3]: json
                 - button "Wrap lines" [pressed]
                 - button "Copy"
                 - code: "{ \"type\": \"object\", \"properties\": { \"service\": { \"type\": \"string\" } } }"
@@ -214,7 +214,7 @@
             - text: Output schema
             - list:
               - listitem:
-                - text: json
+                - heading "Code block json" [level=3]: json
                 - button "Wrap lines" [pressed]
                 - button "Copy"
                 - code: "{ \"type\": \"object\" }"
@@ -233,7 +233,7 @@
             - text: Input schema
             - list:
               - listitem:
-                - text: json
+                - heading "Code block json" [level=3]: json
                 - button "Wrap lines" [pressed]
                 - button "Copy"
                 - code: "{ \"type\": \"object\", \"properties\": { \"root\": { \"type\": \"string\" } } }"
@@ -241,7 +241,7 @@
             - text: Output schema
             - list:
               - listitem:
-                - text: json
+                - heading "Code block json" [level=3]: json
                 - button "Wrap lines" [pressed]
                 - button "Copy"
                 - code: "{ \"type\": \"object\" }"
@@ -305,7 +305,7 @@
       - text: Workflow script
       - list:
         - listitem:
-          - text: javascript
+          - heading "Code block javascript" [level=3]: javascript
           - button "Wrap lines" [pressed]
           - button "Copy"
           - code: "return { reviewed: 12, needsDetails: [\"list_agents\", \"job_list\", \"terminal_list\"] };"
@@ -513,7 +513,8 @@
 - text: Recorded result
 - list:
   - listitem:
-    - text: job-demo-build Running Code block
+    - text: job-demo-build Running
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: Building client assets… ✓ 184 modules transformed. dist/index.js 92.4 kB
@@ -532,7 +533,7 @@
     - text: preview Started terminal-demo-1
     - term: Type
     - definition: shell
-    - text: Code block
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: /workspace/demo %
@@ -541,7 +542,8 @@
 - text: Recorded result
 - list:
   - listitem:
-    - text: terminal-demo-1 Lines 16–18 of 18 Code block
+    - text: terminal-demo-1 Lines 16–18 of 18
+    - heading "Code block" [level=3]
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "VITE v7.0.0 ready in {{duration}} Local: http://localhost:5173/ Watching for file changes…"
@@ -621,7 +623,7 @@
 - list:
   - listitem:
     - button "src/tool-details.ts:24:1"
-    - text: typescript
+    - heading "Code block typescript" [level=3]: typescript
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "function renderToolDetails(model: ToolDetailsModel): ReactNode"

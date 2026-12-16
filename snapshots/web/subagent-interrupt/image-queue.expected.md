@@ -22,14 +22,18 @@
     - status: Stopped
     - button "Stopped" [disabled] [expanded]
     - button "Injected context"
+    - heading "Turn 1, interrupted response" [level=2]
     - paragraph: partial
     - text: Stopped
     - button "Copy"
     - button "Good response"
     - button "Bad response"
     - button "Branch into a new conversation"
-    - text: {{clock}} Keep working until I stop you again. {{clock}}
+    - text: {{clock}}
+    - heading "Turn 2, user message" [level=2]
+    - text: Keep working until I stop you again. {{clock}}
     - button "Copy"
+    - heading "Turn 2, assistant response" [level=2]
     - paragraph: partial
     - status: Deep diving
     - text: Deep diving for {{duration}} ···

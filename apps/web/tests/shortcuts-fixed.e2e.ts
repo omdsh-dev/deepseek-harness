@@ -1,4 +1,4 @@
-/** Fixed approval keys through the real browser, Remote waterfall and recorded model command. */
+/** Explicit approval decisions through the real browser, Remote waterfall and recorded model command. */
 import { access, readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
@@ -11,7 +11,7 @@ import { connectFreshWorkspace, newEnglishPage } from './support.ts'
 
 const FIXTURE = fileURLToPath(new URL('../../../snapshots/web/approval-composer/session.v3.jsonl', import.meta.url))
 
-describe('web e2e: fixed approval rejection keys', () => {
+describe('web e2e: keyboard rejection', () => {
   let scaffold: WebScaffold | undefined
   let browser: Browser | undefined
   let page: Page
@@ -23,7 +23,7 @@ describe('web e2e: fixed approval rejection keys', () => {
     if (failed.length > 0) throw new AggregateError(failed.map((result): unknown => result.reason), 'fixed shortcut teardown failed')
   })
 
-  it.skipIf(webSnapshotMode() === 'record').each(['reject-button-enter', 'container-escape'] as const)(
+  it.skipIf(webSnapshotMode() === 'record').each(['reject-button-enter', 'reject-button-space'] as const)(
     'rejects through %s without running the requested write', async (method) => {
       const events: SessionEvent[] = []
       scaffold = await launchWebScaffold({ replayFixture: FIXTURE, compareReplaySession: false })
@@ -44,13 +44,12 @@ describe('web e2e: fixed approval rejection keys', () => {
       await input.press('Enter')
       const panel = page.locator('[data-approval-key]')
       await panel.waitFor()
-      if (method === 'reject-button-enter') {
-        await panel.getByRole('button', { name: 'Reject', exact: true }).focus()
-        await page.keyboard.press('Enter')
-      } else {
-        await panel.locator('[data-approval-scroll]').focus()
-        await page.keyboard.press('Escape')
-      }
+      await panel.locator('[data-approval-scroll]').focus()
+      await page.keyboard.press('Escape')
+      await page.keyboard.press('Enter')
+      expect(await panel.isVisible()).toBe(true)
+      expect(events.some(event => event.type === 'approval/decided')).toBe(false)
+      await panel.getByRole('button', { name: 'Reject', exact: true }).press(method === 'reject-button-enter' ? 'Enter' : 'Space')
       await settled
       expect(events.filter(event => event.type === 'approval/decided').map(event => event.data))
         .toMatchObject([{ outcome: 'rejected' }])
