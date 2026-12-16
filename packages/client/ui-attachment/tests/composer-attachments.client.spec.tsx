@@ -270,6 +270,20 @@ describe('ComposerAttachments', () => {
     expect(view.queryByRole('status')).toBeNull()
   })
 
+  it('continues from a removed file to the next image then returns to the composer', () => {
+    const focusComposer = vi.fn()
+    const image = attachment('last')
+    const view = render(<ComposerAttachments {...props({ attachments: [fileDraft('first'), image], focusComposer })} />)
+    const remove = view.getByRole('button', { name: '移除文件 first.pdf' })
+    remove.focus()
+    fireEvent.click(remove)
+    const next = view.getByRole('button', { name: '移除图片 last.png' })
+    expect(document.activeElement).toBe(next)
+    view.rerender(<ComposerAttachments {...props({ attachments: [image], focusComposer })} />)
+    fireEvent.click(next)
+    expect(focusComposer).toHaveBeenCalledOnce()
+  })
+
   it('routes rail removal and closes previews on Escape or attachment removal', () => {
     const onRemoveAttachment = vi.fn()
     const image = attachment('draft-1', 'pixel.png')
@@ -333,6 +347,8 @@ describe('ComposerAttachments image uploads', () => {
       onRetryFile,
     })} />)
     expect(view.container.querySelector('[style="width: 50%;"]')).toBeTruthy()
+    expect(view.getByRole('progressbar', { name: /measured.png/u }).getAttribute('aria-valuenow')).toBe('50')
+    expect(view.getByRole('progressbar', { name: /streaming.png/u }).hasAttribute('aria-valuenow')).toBe(false)
     expect(view.getAllByTitle('查看原图').map(button => button.getAttribute('aria-busy')))
       .toEqual(['true', 'true', 'false'])
     fireEvent.click(view.getByRole('button', { name: '重试上传 failed.png' }))
@@ -407,6 +423,8 @@ describe('ComposerAttachments file drafts', () => {
     const group = view.getByRole('group', { name: '待发送附件' })
     expect(group.textContent).toContain('上传中…')
     expect(view.container.querySelector('[style="width: 25%;"]')).toBeTruthy()
+    expect(view.getByRole('progressbar', { name: /up.pdf/u }).getAttribute('aria-valuenow')).toBe('25')
+    expect(view.getByRole('button', { name: '重试上传 bad.pdf', description: '上传失败，点击重试' })).toBeTruthy()
     expect(group.textContent).toContain('ok.pdf')
     expect(group.textContent).toContain('PDF 3B')
     expect(group.textContent).toContain('上传失败，点击重试')

@@ -291,7 +291,7 @@ export function TextPreview({
     return (
       <PreviewFrame {...frame} handoff={handoff} data-textpreview-state="unsupported" data-textpreview-url={tab.contentId}>
         <div className={css.body} data-textpreview-body>
-          <div className={css.empty} data-textpreview-unsupported>
+          <div className={css.empty} data-textpreview-unsupported role="status">
             <FileTypeIcon kind={classifyFileType(unsupportedName)} size={36} className={css.emptyIcon} />
             <p className={css.emptyLine}>{t('unsupportedFile')}</p>
             {fileOwner !== undefined && renderSlot('sidebar.right.tab.document.unpreviewable', fileOwner)}
@@ -330,7 +330,7 @@ export function TextPreview({
           // With nothing read the body's own failure already says it, so the
           // bar would only repeat the same line.
           <p className={css.changed} data-textpreview-meta-failed={meta.failure.code}>
-            <span>{failureLine(t, meta.failure)}</span>
+            <span role="status">{failureLine(t, meta.failure)}</span>
             <button
               type="button"
               className={css.action}
@@ -343,7 +343,7 @@ export function TextPreview({
         )
         : changed && (
           <p className={css.changed} data-textpreview-changed>
-            <span>{t('changed')}</span>
+            <span role="status">{t('changed')}</span>
             <button
               type="button"
               className={css.action}
@@ -427,6 +427,9 @@ export function TextPreview({
     >
       <div
         ref={bindBody}
+        role="region"
+        aria-label={name || selected.title()}
+        tabIndex={0}
         className={clsx(css.body, state.wrap && css.wrap)}
         data-textpreview-body
         data-textpreview-wrap={state.wrap ? '' : undefined}
@@ -452,7 +455,7 @@ export function TextPreview({
           addResource: add, setResources: set,
         }, {
           entryKey: selected.id, hookContext: useTabInfo,
-          fallback: <p className={css.statusLine}>{t('rendererUnavailable', { name: selected.title() })}</p>,
+          fallback: <p role="status" className={css.statusLine}>{t('rendererUnavailable', { name: selected.title() })}</p>,
         })}
         {current?.failure !== undefined && (hasContent
           ? (

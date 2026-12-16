@@ -1,10 +1,9 @@
+import { useId } from 'react'
 import { fileExtension, FileTypeIcon, fileSizeText, IconCloseFillRegular } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import css from './FileCard.module.css'
 
 /** Localized strings consumed by one pending-file card. */
 export interface FileCardLabels {
-  /** Card body announcement, e.g. "Pending file {name}". */
-  readonly label: string
   /** Remove-button label. */
   readonly remove: string
   /** Status line while the upload is in flight. */
@@ -18,6 +17,11 @@ export interface FileCardLabels {
 /** Upload display state resolved by the owner. */
 export type FileCardState = 'uploading' | 'ready' | 'error'
 
+/** One scale for the indicator width and the value exposed to assistive technology. */
+export function uploadPercent(progress?: number): number | undefined {
+  return progress === undefined || !Number.isFinite(progress) ? undefined : Math.min(1, Math.max(0, progress)) * 100
+}
+
 /** One pending file card: type glyph, name, size or upload status, remove, retry. */
 export function FileCard({
   name, bytes, state, progress, labels, onRemove, onRetry,
@@ -30,6 +34,8 @@ export function FileCard({
   onRemove: () => void
   onRetry: () => void
 }) {
+  const failureId = useId()
+  const percent = uploadPercent(progress)
   const extension = fileExtension(name).toUpperCase().slice(0, 8)
   const meta = state === 'uploading'
     ? labels.uploading
@@ -49,13 +55,14 @@ export function FileCard({
       </span>
       {retryable
         ? (
-          <button type="button" className={`${css.body} ${css.retry}`} aria-label={labels.retry} onClick={onRetry}>
+          <button type="button" className={`${css.body} ${css.retry}`}
+            aria-label={labels.retry} aria-describedby={failureId} onClick={onRetry}>
             <span className={css.name}>{name}</span>
-            <span className={`${css.meta} ${css.metaFailed}`}>{meta}</span>
+            <span id={failureId} className={`${css.meta} ${css.metaFailed}`}>{meta}</span>
           </button>
         )
         : (
-          <span className={css.body} aria-label={labels.label}>
+          <span className={css.body}>
             <span className={css.name}>{name}</span>
             <span className={css.meta}>{meta}</span>
           </span>
@@ -63,16 +70,17 @@ export function FileCard({
       <button
         type="button"
         className={retryable ? `${css.remove} ${css.removeFailed}` : css.remove}
+        data-attachment-remove=""
         aria-label={labels.remove}
         onClick={onRemove}
       >
         <IconCloseFillRegular size={12} />
       </button>
       {state === 'uploading' && (
-        <span className={css.progressTrack} aria-hidden>
+        <span className={css.progressTrack} role="progressbar" aria-label={`${labels.uploading} ${name}`} aria-valuenow={percent}>
           <span
             className={css.progressBar}
-            style={progress === undefined ? undefined : { width: `${String(Math.min(1, Math.max(0, progress)) * 100)}%` }}
+            style={percent === undefined ? undefined : { width: `${String(percent)}%` }}
           />
         </span>
       )}

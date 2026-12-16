@@ -54,7 +54,11 @@ describe.skipIf(MODE === 'record').each(CASES)('web e2e: $name', (scenario) => {
     await edit.locator('[data-expandable]').click()
     const card = edit.locator('[data-diff]')
     await card.waitFor()
-    expect(await card.getByText(scenario.shared, { exact: true }).count()).toBe(1)
+    const shared = scenario.name === 'diff-bounded' ? 'Removed ' + scenario.shared : scenario.shared
+    expect(await card.getByText(shared, { exact: true }).count()).toBe(1)
+    expect(await card.getByRole('heading', { level: 4 }).count()).toBe(1)
+    const markers = await card.locator('[data-spoken-marker] > span').allTextContents()
+    expect(markers.map(marker => marker.trim())).toEqual(expect.arrayContaining(['Added', 'Removed']))
     expect(await edit.getByText(scenario.totals, { exact: true }).count()).toBe(1)
     expect(await card.textContent()).not.toContain(scenario.totals)
     const snapshotDir = `${ROOT}/web/${scenario.name}`

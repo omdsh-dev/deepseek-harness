@@ -136,6 +136,36 @@ describe('directory-picker-native client half', () => {
     expect(pickDirectory).not.toHaveBeenCalled()
   })
 
+  it('restores the trigger only when a cancelled chooser leaves focus on the document', async () => {
+    const trigger = document.createElement('button')
+    document.body.append(trigger)
+    onTestFinished(() => { trigger.remove() })
+    trigger.focus()
+    const pick = async () => { trigger.blur(); return null }
+    render(<NativeDirectoryFlow {...owner()} pick={pick} />)
+    await act(async () => {})
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  it('never adopts a withdrawn answer or steals focus on a subsequent failure', async () => {
+    const trigger = document.createElement('button')
+    const next = document.createElement('button')
+    document.body.append(trigger, next)
+    onTestFinished(() => { trigger.remove(); next.remove() })
+    trigger.focus()
+    const first = Promise.withResolvers<string | null>()
+    const second = Promise.withResolvers<string | null>()
+    const props = owner()
+    const view = render(<NativeDirectoryFlow {...props} pick={() => first.promise} />)
+    view.rerender(<NativeDirectoryFlow {...props} open={false} pick={() => first.promise} />)
+    view.rerender(<NativeDirectoryFlow {...props} pick={() => second.promise} />)
+    next.focus()
+    await act(async () => { first.resolve('/tmp/stale'); second.reject(new Error('failed')) })
+    expect(props.onPicked).not.toHaveBeenCalled()
+    expect(props.onError).toHaveBeenCalledWith('failed')
+    expect(document.activeElement).toBe(next)
+  })
+
   it('runs one pick per open edge and reports the path to the latest onPicked', async () => {
     let resolve!: (path: string | null) => void
     const pick = vi.fn(() => new Promise<string | null>((settle) => { resolve = settle }))

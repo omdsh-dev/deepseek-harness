@@ -76,7 +76,9 @@ export function TerminalBody({ useTabInfo, useTerminal, useTheme, view, t }: Ter
         {ended && newTerminal}
       </div>}
       {returnable && <TerminalHandBack model={model} t={t} />}
-      {state.info !== undefined && <TerminalScreen state={state} model={model} visible={tab.visible} label={t('title')} theme={theme} />}
+      {state.info !== undefined && (
+        <TerminalScreen state={state} model={model} visible={tab.visible} label={t('title')} hint={t('leaveInput')} theme={theme} />
+      )}
       {error !== undefined && <p className={css.error} role="alert">{t('failed', { message: error })}</p>}
     </section>
   )
@@ -93,11 +95,12 @@ const INPUT_GESTURES = ['keydown', 'beforeinput', 'paste', 'compositionend', 'dr
 const FOCUS_REPORTS = new Set(['\x1b[I', '\x1b[O'])
 
 /* oxlint-disable typescript/no-non-null-assertion -- React sets the DOM ref, then these effects initialize and use the emulator. */
-function TerminalScreen({ state, model, visible, label, theme }: {
+function TerminalScreen({ state, model, visible, label, hint, theme }: {
   state: TerminalViewState
   model: TerminalView
   visible: boolean
   label: string
+  hint: string
   theme: ThemeSnapshot
 }): ReactNode {
   const element = useRef<HTMLDivElement>(null)
@@ -105,6 +108,7 @@ function TerminalScreen({ state, model, visible, label, theme }: {
   const fit = useRef<FitAddon>(undefined)
   const colors = useRef<TerminalTheme>(undefined)
   const lastRevision = useRef(0)
+  const restoring = useRef(false)
   const fontFamily = terminalFontFamily(theme.fontFamilies.terminal)
   const fontSize = theme.fontSizes.terminal
   const current = useRef({ state, visible, fontFamily, fontSize })
@@ -126,6 +130,7 @@ function TerminalScreen({ state, model, visible, label, theme }: {
     terminal.current = xterm
     fit.current = addon
     lastRevision.current = 0
+    restoring.current = false
     let gestureAt = Number.NEGATIVE_INFINITY
     const gesture = (): void => { gestureAt = performance.now() }
     for (const type of INPUT_GESTURES) node.addEventListener(type, gesture, { capture: true, passive: true })
@@ -175,24 +180,52 @@ function TerminalScreen({ state, model, visible, label, theme }: {
     if (render === undefined || render.revision <= lastRevision.current) return
     lastRevision.current = render.revision
     if (render.frame.type === 'snapshot') {
+      // Restored rows should be browsable without announcing the entire scrollback.
+      restoring.current = true
+      xterm.options.screenReaderMode = false
       xterm.reset()
       xterm.resize(render.frame.info.cols, render.frame.info.rows)
     }
-    xterm.write(render.frame.type === 'snapshot' ? render.frame.screen : render.frame.data, () => { model.acknowledge(render.revision) })
+    xterm.write(render.frame.type === 'snapshot' ? render.frame.screen : render.frame.data, () => {
+      if (terminal.current !== xterm) return
+      if (render.frame.type === 'snapshot' && render.revision === lastRevision.current) {
+        restoring.current = false
+        xterm.options.screenReaderMode = current.current.visible
+      }
+      model.acknowledge(render.revision)
+    })
   }, [state.render, model])
 
   useLayoutEffect(() => {
     const xterm = terminal.current!
     xterm.options.disableStdin = !state.writable
+    xterm.options.screenReaderMode = visible && !restoring.current
+    xterm.textarea?.setAttribute('aria-readonly', String(!state.writable))
     if (visible && state.writable && element.current?.clientWidth && element.current.clientHeight) {
       fitScreen(xterm, fit.current!, state, model)
     } else if (state.info !== undefined && !state.writable) xterm.resize(state.info.cols, state.info.rows)
   }, [visible, state.writable, state.info?.cols, state.info?.rows, model])
   useEffect(() => {
-    terminal.current!.textarea?.setAttribute('aria-label', label)
-  }, [label])
+    const input = terminal.current!.textarea
+    input?.setAttribute('aria-label', label)
+    input?.setAttribute('aria-description', hint)
+    input?.setAttribute('aria-keyshortcuts', 'Shift+Escape')
+  }, [label, hint, model])
   useEffect(() => { if (visible && state.writable) terminal.current!.focus() }, [visible, state.writable])
-  return <div className={css.screen} ref={element} />
+  return (
+    <div
+      className={css.screen} ref={element} tabIndex={-1} role="group" aria-label={label}
+      onKeyDownCapture={(event) => {
+        if (event.target !== terminal.current?.textarea || event.nativeEvent.isComposing) return
+        if (event.key !== 'Escape' || !event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+        // Keep Tab completion and plain Escape in the shell. Shift+Tab from
+        // this wrapper returns to the preceding control without sending input.
+        event.preventDefault()
+        event.stopPropagation()
+        event.currentTarget.focus({ preventScroll: true })
+      }}
+    />
+  )
 }
 /* oxlint-enable typescript/no-non-null-assertion */
 
