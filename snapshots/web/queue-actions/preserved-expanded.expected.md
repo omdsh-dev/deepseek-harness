@@ -1,43 +1,47 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Reply with a one-sentence description
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
-- button "Copy"
-- status: Stopped
-- button "Stopped" [disabled] [expanded]
-- button "Injected context" [expanded]
-- button "Context injection runtime-context"
-- button "Context injection skill-catalog"
-- button "Context injection time-context"
-- paragraph: partial
-- text: Stopped
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}}
-- button "2 queued messages" [expanded]
-- list:
-  - listitem:
-    - text: Edited queue item
-    - button "Edit queued message"
-    - button "Remove queued message"
-    - button "Steer queued message" [disabled]
-  - listitem:
-    - text: Queue item preserved after stop
-    - button "Edit queued message"
-    - button "Remove queued message"
-    - button "Steer queued message" [disabled]
-- textbox "Message or run a task, / commands, @ files or sessions"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Send message" [disabled]
-- button "1 turns 1 steps"
+  - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
+    - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
+    - button "Copy"
+    - status: Stopped
+    - button "Stopped" [disabled] [expanded]
+    - button "Injected context" [expanded]
+    - button "Context injection runtime-context"
+    - button "Context injection skill-catalog"
+    - button "Context injection time-context"
+    - heading "Turn 1, interrupted response" [level=2]
+    - paragraph: partial
+    - text: Stopped
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+  - button "2 queued messages" [expanded]
+  - list:
+    - listitem:
+      - text: Edited queue item
+      - button "Edit queued message"
+      - button "Remove queued message"
+      - button "Steer queued message" [disabled]
+    - listitem:
+      - text: Queue item preserved after stop
+      - button "Edit queued message"
+      - button "Remove queued message"
+      - button "Steer queued message" [disabled]
+  - textbox "Message or run a task, / commands, @ files or sessions"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Send message" [disabled]
+  - button "1 turns 1 steps"

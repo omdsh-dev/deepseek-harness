@@ -226,7 +226,7 @@ describe('approval Remote Event consumer', () => {
     expect(next).toHaveBeenCalledOnce()
     expect(bench.pending.getSnapshot()).toEqual([])
     expect(bench.register).toHaveBeenCalledOnce()
-    expect(bench.shortcuts.mock.calls.map(([entry]) => entry.label())).toEqual(['allow', 'reject'])
+    expect(bench.shortcuts).not.toHaveBeenCalled()
   })
 
   it('publishes one scoped takeover, returns the answer, and keeps stable registrations', async () => {
@@ -405,8 +405,8 @@ describe('ApprovalPanel', () => {
     expect(pending.reason).toBe('audit reason')
   })
 
-  it.each([['Enter', 'allowed-once'], ['Escape', 'rejected']] as const)(
-    'answers the focused container with %s through the pending request', async (key, outcome) => {
+  it.each(['Enter', 'Escape'])(
+    'keeps the request pending while reading details with %s', async (key) => {
       const pending = new PendingApproval(id('s1'), { toolName: 'bash' })
       render(<ApprovalPanel {...panelProps(pending)} />)
       const group = screen.getByRole('group', { name: 'Approval details' })
@@ -415,9 +415,10 @@ describe('ApprovalPanel', () => {
       window.addEventListener('keydown', bubbled)
       try {
         fireEvent.keyDown(group, { key, code: key })
-        await expect(pending.result).resolves.toBe(outcome)
         expect(bubbled).not.toHaveBeenCalled()
-        expect(pending.answerable).toBe(false)
+        expect(pending.answerable).toBe(true)
+        fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+        await expect(pending.result).resolves.toBe('rejected')
       } finally { window.removeEventListener('keydown', bubbled) }
     },
   )
@@ -457,7 +458,13 @@ describe('ApprovalPanel', () => {
     fireEvent.keyDown(group, { key: 'Escape', code: 'Escape' })
     expect(pending.answerable).toBe(true)
     fireEvent.keyUp(group, { key: 'Escape', code: 'Escape' })
-    fireEvent.keyDown(group, { key: 'Enter', code: 'Enter' })
+    const allow = screen.getByRole('button', { name: 'Allow once' })
+    allow.focus()
+    expect(fireEvent.keyDown(allow, { key: 'Enter', repeat: true })).toBe(false)
+    expect(fireEvent.keyDown(allow, { key: 'Enter', isComposing: true })).toBe(false)
+    expect(fireEvent.keyDown(allow, { key: 'Enter', keyCode: 229 })).toBe(false)
+    expect(fireEvent.keyDown(allow, { key: 'Enter' })).toBe(true)
+    fireEvent.click(allow)
     await expect(pending.result).resolves.toBe('allowed-once')
   })
 
@@ -468,7 +475,7 @@ describe('ApprovalPanel', () => {
     render(<ApprovalPanel {...panelProps(pending)} />)
     const group = screen.getByRole('group', { name: 'Approval details' })
     group.focus()
-    fireEvent.keyDown(group, { key: 'Enter', code: 'Enter' })
+    fireEvent.click(screen.getByRole('button', { name: 'Allow once' }))
     fireEvent.keyDown(group, { key: 'Escape', code: 'Escape' })
     fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
     expect(answer).toHaveBeenCalledExactlyOnceWith('allowed-once')
@@ -484,7 +491,7 @@ describe('ApprovalPanel', () => {
     const view = render(<ApprovalPanel {...panelProps(first)} />)
     let group = screen.getByRole('group', { name: 'Approval details' })
     group.focus()
-    fireEvent.keyDown(group, { key: 'Enter', code: 'Enter' })
+    fireEvent.click(screen.getByRole('button', { name: 'Allow once' }))
     first.abort(new Error('request withdrawn'))
     await first.result.catch(() => {})
     const second = new PendingApproval(id('s1'), { toolName: 'read' })
@@ -559,9 +566,14 @@ it.each(['allow', 'reject', 'rememberAllow', 'rememberReject', 'keyboard', 'keyb
     if (choice === 'keyboard' || choice === 'keyboardRememberAllow' || choice === 'keyboardRememberReject') {
       const detail = screen.getByRole('group')
       detail.focus()
-      const key = choice === 'keyboardRememberReject' ? 'Escape' : 'Enter'
-      fireEvent.keyDown(detail, { key, code: key })
-      fireEvent.keyDown(detail, { key, code: key })
+      fireEvent.keyDown(detail, { key: 'Enter' })
+      fireEvent.keyDown(detail, { key: 'Escape' })
+      expect(Object.values(actions).every(callback => callback.mock.calls.length === 0)).toBe(true)
+      const label = choice === 'keyboardRememberReject' ? 'Reject' : 'Allow'
+      const button = screen.getByRole('button', { name: label })
+      button.focus()
+      expect(fireEvent.keyDown(button, { key: 'Enter' })).toBe(true)
+      fireEvent.click(button)
     } else {
       const label = choice === 'allow' || choice === 'rememberAllow' ? 'Allow' : 'Reject'
       fireEvent.click(screen.getByRole('button', { name: label }))

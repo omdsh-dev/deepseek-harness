@@ -2,4 +2,4 @@
 - button "Line wrap" [pressed]
 - button "Read the file again"
 - button "Show file tree"
-- text: other file
+- region "example.txt": other file

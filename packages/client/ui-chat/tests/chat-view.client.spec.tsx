@@ -465,6 +465,7 @@ function makeHarness(
   const collapseTiming = createSnapshotStore<CollapseTiming>('completion')
   const foldedReplies = createSnapshotStore<FoldedReplies>('all')
   const performanceUsage = createSnapshotStore<'compact' | 'detailed'>('detailed')
+  const pendingInteractions = createSnapshotStore<SessionStatusSnapshot>(new Map())
   const originRenderer = createSnapshotStore<UserChainState>({ renderer: undefined })
   const t = makeTranslate(zh, commonZh)
   const toolOwners: ToolOwner[] = []
@@ -559,9 +560,7 @@ function makeHarness(
     useContextMenu: contextMenuHook(),
     ...responsiveHooks(), ...themeHooks(),
     useResource,
-    useSessionStatus: bindSnapshotSelector(
-      createSnapshotStore<SessionStatusSnapshot>(new Map()),
-    ),
+    useSessionStatus: bindSnapshotSelector(pendingInteractions),
     useWorkspaces: emptyWorkspaces(),
     ...allowAllAccess,
     useProjection: (key: string) => {
@@ -3996,6 +3995,25 @@ describe('ChatView', () => {
     expect(view.getAllByRole('button', { name: '复制' }).length).toBeGreaterThan(0)
     expect(view.queryByRole('button', { name: '在新对话中分支' })).toBeNull()
     expect(useAccess).toHaveBeenCalledWith('session/fork')
+  })
+
+  it('jumps to the closing answer without making messages Tab stops or targeting interrupted output', () => {
+    const h = makeHarness({ chat: chatSnapshotFixture({
+      nodes: [userInTurn(1, 'first', 1), reasoningAssistant(2, 'details'), assistant(3, 'final', 1, 2),
+        userInTurn(5, 'second', 2), { ...assistant(6, 'partial', 2), interrupted: true }],
+      turnEnds: new Map([[1, 4], [2, 7]]),
+      turnEndReasons: new Map([[2, { kind: 'aborted', reason: { kind: 'user' } }]]),
+    }) })
+    const view = render(<h.ChatView {...h.props} />)
+    expect(view.getByRole('heading', { name: '第 1 轮，用户消息' }).tabIndex).toBe(-1)
+    expect(view.getByRole('heading', { name: '第 2 轮，回复已中断' }).tabIndex).toBe(-1)
+    const reply = view.getByRole('heading', { name: '第 1 轮，助手回复' })
+    expect(reply.tabIndex).toBe(-1)
+    const scrollToReply = vi.fn()
+    reply.scrollIntoView = scrollToReply
+    fireEvent.click(view.getByRole('button', { name: '跳到最新一条完整助手回复' }))
+    expect(document.activeElement).toBe(reply)
+    expect(scrollToReply).toHaveBeenCalledOnce()
   })
 
   it('renders assistant Markdown across history, streaming, final, and interrupted states while user text stays literal', () => {

@@ -45,8 +45,8 @@ export interface CuaConfig {
   requireSystemInputApproval: boolean
   /**
    * Timeout in milliseconds for application and system-input approval prompts and the first-use notice;
-   * `false` disables expiry and waits indefinitely. Only profiles that mount `ui-cua` apply it;
-   * other compositions wait indefinitely.
+   * The default `false` waits indefinitely. Only profiles that mount `ui-cua` apply a configured timeout.
+   * Other compositions wait indefinitely.
    */
   approvalTimeoutMs: number | false
   /**

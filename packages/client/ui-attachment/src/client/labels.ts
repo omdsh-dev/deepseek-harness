@@ -57,7 +57,6 @@ export function dropOverlayLabels(
  */
 export function fileCardLabels(t: TranslateNS<'conversation'>, name: string): FileCardLabels {
   return {
-    label: t('file.pending'),
     remove: t('file.remove', { name }),
     uploading: t('file.uploading'),
     failed: t('file.uploadFailed'),

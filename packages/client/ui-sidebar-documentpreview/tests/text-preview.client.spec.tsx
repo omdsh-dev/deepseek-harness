@@ -180,6 +180,10 @@ describe('TextPreview — pages', () => {
   it('reads the first page on first mount and draws its lines, offering the next', async () => {
     const h = harness({ 1: page(1, ['one', 'two', 'three'], false) })
     const view = render(<TextPreview {...h.props()} />)
+    const region = view.getByRole('region', { name: 'notes.md' })
+    expect(region.tabIndex).toBe(0)
+    region.focus()
+    expect(document.activeElement).toBe(region)
     // The first read has no document body or next-page control to displace its status.
     expect(view.container.querySelector('[data-textpreview-more]')).toBeNull()
     expect(view.getByRole('status').hasAttribute('data-document-loading')).toBe(true)

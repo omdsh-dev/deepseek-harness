@@ -23,6 +23,12 @@ export const inject = ['cmdlineArgs']
 /** Service provided by this plugin and injected by the one-shot runner. */
 export const HEADLESS_STARTUP_SERVICE = 'headlessStartup'
 
+/** Product output formats accepted by the headless command. */
+export const HEADLESS_OUTPUT_FORMATS = ['text', 'json'] as const
+
+/** One final-answer presentation selected by the invocation. */
+export type HeadlessOutputFormat = typeof HEADLESS_OUTPUT_FORMATS[number]
+
 /** What the runner row reads from {@link HEADLESS_STARTUP_SERVICE}. */
 export interface HeadlessStartupValues {
   /** The task text this invocation asked for; absent when the runner reads stdin. */
@@ -31,6 +37,10 @@ export interface HeadlessStartupValues {
   sessionId: string | undefined
   /** Whether stdout carries the machine-readable event stream instead of final text. */
   json: boolean
+  /** Low-noise assistive-technology presentation. */
+  accessibility: boolean
+  /** Final result format. */
+  outputFormat: HeadlessOutputFormat
   /** Permission preset to apply before the task; absent preserves session policy. */
   permissionMode?: string
   /** Approval behavior applied after the permission preset; absent keeps the current policy. */
@@ -62,6 +72,8 @@ function headlessCommand(): Command {
       .choices([...APPROVAL_POLICIES]))
     .option('--add-dir <path>', 'allow an additional physical absolute directory under workspace-write (repeatable)',
       (value: string, previous?: string[]) => [...previous ?? [], value])
+    .option('--accessibility', 'use stable line-oriented status and suppress reasoning deltas')
+    .option('--output-format <format>', 'stdout format: text or json', 'text')
     .argument('[task...]', 'the task text; multiple words are joined by spaces, and `-` reads stdin')
     .addHelpText('after', `
 Examples:
@@ -71,6 +83,10 @@ Examples:
   dsh --profile headless --session-id session-… "continue"   resume an existing Session
   dsh --profile headless --permission-mode workspace-write --add-dir /repo/.git "commit the fix"
                                                         grant shared Git metadata for this task
+  dsh --profile headless --accessibility "run the tests"
+                                               use low-noise screen-reader output
+  dsh --profile headless --output-format json "run the tests"
+                                               print one versioned JSON result
 `)
 }
 
@@ -86,7 +102,7 @@ function jsonRequested(argv: readonly string[]): boolean {
     const argument = argv[index]
     if (argument === '--') return false
     if (argument === '--json') return true
-    if (argument === '--session-id' || argument === '--permission-mode' || argument === '--approval-policy' || argument === '--add-dir') index += 1
+    if (argument === '--output-format' || argument === '--session-id' || argument === '--permission-mode' || argument === '--approval-policy' || argument === '--add-dir') index += 1
   }
   return false
 }
@@ -128,6 +144,8 @@ export function apply(ctx: Context): void {
     }
     const options = program.opts<{
       json?: boolean
+      accessibility?: boolean
+      outputFormat: string
       sessionId?: string
       permissionMode?: string
       approvalPolicy?: ApprovalPolicy
@@ -145,6 +163,12 @@ export function apply(ctx: Context): void {
     if (options.addDir?.some(path => !isAbsolute(path) || path.includes('\0')) === true) {
       program.error('error: --add-dir requires an absolute directory path in the execution environment')
     }
+    if (options.outputFormat !== 'json' && options.outputFormat !== 'text') {
+      return program.error(`error: --output-format must be text or json, got ${JSON.stringify(options.outputFormat)}`)
+    }
+    if (options.json === true && options.outputFormat === 'json') {
+      program.error('error: --json event streaming cannot be combined with --output-format json')
+    }
     ctx.provide(HEADLESS_STARTUP_SERVICE, {
       task,
       sessionId,
@@ -152,6 +176,8 @@ export function apply(ctx: Context): void {
       ...options.permissionMode === undefined ? {} : { permissionMode: options.permissionMode.trim() },
       ...options.approvalPolicy === undefined ? {} : { approvalPolicy: options.approvalPolicy },
       ...options.addDir === undefined ? {} : { additionalWritableRoots: [...new Set(options.addDir)] },
+      accessibility: options.accessibility ?? false,
+      outputFormat: options.outputFormat,
     } satisfies HeadlessStartupValues)
   })
   parseCmdline(ctx, program)

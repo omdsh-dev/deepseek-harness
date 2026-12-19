@@ -1,28 +1,33 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Reply with a one-sentence description
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
-- button "Copy"
-- status: Completed
-- button "Completed in {{duration}}"
-- paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Send message" [disabled]
-- button "1 turns 1 steps · {{throughput}} tok/s": 1 turns 1 steps{{throughput}} tok/s
-- button "7.9K tok · Cache hit 99%": 7.9K tokCache hit 99%
-- button "6% of context used": 6%
+  - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
+    - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
+    - button "Copy"
+    - status: Completed
+    - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
+    - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - button "Jump to latest completed assistant response"
+  - textbox "Message or run a task, / commands, @ files or sessions"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Send message" [disabled]
+  - button "1 turns 1 steps · {{throughput}} tok/s": 1 turns 1 steps{{throughput}} tok/s
+  - button "7.9K tok · Cache hit 99%": 7.9K tokCache hit 99%
+  - button "6% of context used": 6%

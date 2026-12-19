@@ -23,6 +23,7 @@ export function observeImeCommits(terminal: Terminal, container: HTMLElement): I
   let pending = 0
   /** Delivery count when the current keystroke reported a composition key, if it did. */
   let typed: number | undefined
+  let keyHeld = false
   /** Data the emulator sent while a commit was undecided, by delivery order. */
   const delivered: { at: number; data: string }[] = []
   const data = terminal.onData((payload) => {
@@ -32,32 +33,43 @@ export function observeImeCommits(terminal: Terminal, container: HTMLElement): I
   })
   // The marker covers one keystroke: from its keydown until its keyup.
   const keydown = (event: KeyboardEvent): void => {
+    keyHeld = true
     // oxlint-disable-next-line typescript/no-deprecated -- xterm.js reports input-method keys only through keyCode.
     typed = event.keyCode === COMPOSITION_KEY_CODE ? sent : undefined
   }
-  const keyup = (): void => { typed = undefined }
+  const keyup = (): void => { typed = undefined; keyHeld = false }
   const commit = (event: InputEvent): void => {
-    const mark = typed
+    // In screen-reader mode xterm skips its insertText fallback. A browser or
+    // assistive keyboard may commit text without a physical keydown at all.
+    const direct = terminal.options.screenReaderMode && !keyHeld && event.composed && event.target === terminal.textarea
     const text = event.data
-    if (mark === undefined || event.isComposing || event.inputType !== 'insertText' || text === null || text === '') return
+    if (event.isComposing || event.inputType !== 'insertText' || text === null || text === '') return
+    const mark = direct ? sent : typed
+    if (mark === undefined) return
     pending += 1
-    setTimeout(() => {
+    const deliver = () => {
       pending -= 1
       const handled = delivered.some(entry => entry.at > mark && entry.data.includes(text))
       if (pending === 0) delivered.length = 0
       if (disposed || handled) return
       forwarding = true
       try { terminal.input(text, true) } finally { forwarding = false }
-    }, 0)
+    }
+    // Check after xterm's own listener. Direct text must arrive before the next
+    // keystroke (especially Enter), while IME commits await xterm's deferred diff.
+    if (direct) queueMicrotask(deliver)
+    else setTimeout(deliver, 0)
   }
   container.addEventListener('keydown', keydown, { capture: true })
   container.addEventListener('keyup', keyup, { capture: true })
+  container.addEventListener('blur', keyup, { capture: true })
   container.addEventListener('input', commit, { capture: true })
   return {
     dispose: () => {
       disposed = true
       container.removeEventListener('keydown', keydown, { capture: true })
       container.removeEventListener('keyup', keyup, { capture: true })
+      container.removeEventListener('blur', keyup, { capture: true })
       container.removeEventListener('input', commit, { capture: true })
       data.dispose()
     },

@@ -30,6 +30,14 @@ function added(count: number): string {
 }
 
 describe('DiffBlock structure', () => {
+  it('names file headings and speaks line changes even with punctuation muted', () => {
+    const diffs = [{ path: 'a.ts', oldText: 'old', newText: 'new' }]
+    const labels = { ...diffBlockLabels, added: 'Added', removed: 'Removed' }
+    const { container } = render(<LocalizedDiffBlock labels={labels} diffs={diffs} />)
+    expect(screen.getByRole('heading', { name: 'a.ts' })).toBeTruthy()
+    expect(changeRows(container)).toEqual(['Removed old', 'Added new'])
+  })
+
   it('renders a create as a path header and an added block (no removed side)', () => {
     const diffs: DiffHunk[] = [{ path: 'notes/new.txt', oldText: null, newText: 'hello\nworld' }]
     const { container } = render(<DiffBlock diffs={diffs} />)

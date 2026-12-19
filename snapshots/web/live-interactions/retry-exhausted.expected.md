@@ -1,26 +1,29 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Reply with a one-sentence description
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
-- button "Copy"
-- status: Failed
-- button "Failed" [disabled] [expanded]
-- button "Injected context"
-- status: Retried model request (2/2) · {{duration}}
-- button "Retried model request (2/2) {{duration}}"
-- status:
-  - text: This turn failedupstream 503
-  - code: SERVER
-- textbox "Message or run a task, / commands, @ files or sessions"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Continue generating"
-- text: 1 turns 1 steps
+  - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
+    - text: Reply with a one-sentence description of event sourcing, then stop. {{clock}}
+    - button "Copy"
+    - status: Failed
+    - button "Failed" [disabled] [expanded]
+    - button "Injected context"
+    - status: Retried model request (2/2) · {{duration}}
+    - button "Retried model request (2/2) {{duration}}"
+    - status:
+      - text: This turn failedupstream 503
+      - code: SERVER
+  - textbox "Message or run a task, / commands, @ files or sessions"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Continue generating"
+  - text: 1 turns 1 steps

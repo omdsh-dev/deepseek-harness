@@ -1,59 +1,70 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Queue item to remove
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- navigation "Turn navigation":
-  - button "Jump to turn 1"
-  - button "Jump to turn 2"
-  - button "Jump to turn 3"
-- group "Command input": /goal Keep working after Stop
-- 'button "goal Goal created Status: active Objective: Keep working after Stop Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"'
-- button "Continuing goal {{clock}}":
-  - text: Continuing goal
-  - time: {{clock}}
-- status: Stopped
-- button "Stopped" [disabled] [expanded]
-- button "Injected context"
-- paragraph: partial
-- text: Stopped
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}} Queue item to remove {{clock}}
-- button "Copy"
-- status: Stopped
-- button "Stopped" [disabled]
-- paragraph: partial
-- text: Stopped
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}} Wake the preserved queue {{clock}}
-- button "Copy"
-- status: Completed
-- button "Completed in {{duration}}"
-- paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}} Inactive Goal Keep working after Stop
-- button "Edit goal"
-- button "Clear goal"
-- button "Resume goal"
-- textbox "Message or run a task, / commands, @ files or sessions"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Send message" [disabled]
-- button "3 turns 3 steps · {{throughput}} tok/s": 3 turns 3 steps{{throughput}} tok/s
-- button "7.9K tok · Cache hit 99%": 7.9K tokCache hit 99%
-- button "6% of context used": 6%
+  - tabpanel "Chat":
+    - navigation "Turn navigation":
+      - button "Jump to turn 1"
+      - button "Jump to turn 2"
+      - button "Jump to turn 3"
+    - group "Command input": /goal Keep working after Stop
+    - 'button "goal Goal created Status: active Objective: Keep working after Stop Rounds: 0/256 Activation: armed Commands: /goal edit <objective>, /goal pause, /goal clear"'
+    - button "Continuing goal {{clock}}":
+      - text: Continuing goal
+      - time: {{clock}}
+    - status: Stopped
+    - button "Stopped" [disabled] [expanded]
+    - button "Injected context"
+    - heading "Turn 1, interrupted response" [level=2]
+    - paragraph: partial
+    - text: Stopped
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - heading "Turn 2, user message" [level=2]
+    - text: Queue item to remove {{clock}}
+    - button "Copy"
+    - status: Stopped
+    - button "Stopped" [disabled]
+    - heading "Turn 2, interrupted response" [level=2]
+    - paragraph: partial
+    - text: Stopped
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - heading "Turn 3, user message" [level=2]
+    - text: Wake the preserved queue {{clock}}
+    - button "Copy"
+    - status: Completed
+    - button "Completed in {{duration}}"
+    - heading "Turn 3, assistant response" [level=2]
+    - paragraph: Event sourcing is a pattern where all changes to an application's state are stored as an immutable, append-only sequence of events, rather than persisting only the current state, enabling full auditability, temporal queries, and event-driven architectures.
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - button "Jump to latest completed assistant response"
+  - text: Inactive Goal Keep working after Stop
+  - button "Edit goal"
+  - button "Clear goal"
+  - button "Resume goal"
+  - textbox "Message or run a task, / commands, @ files or sessions"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Send message" [disabled]
+  - button "3 turns 3 steps · {{throughput}} tok/s": 3 turns 3 steps{{throughput}} tok/s
+  - button "7.9K tok · Cache hit 99%": 7.9K tokCache hit 99%
+  - button "6% of context used": 6%

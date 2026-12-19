@@ -2405,7 +2405,14 @@ export interface Config {
   permissionMode?: string
   /** Approval behavior applied after preset selection; an explicit CLI flag takes precedence. Omission keeps current policy. */
   approvalPolicy?: ApprovalPolicy
+  /** Suppress reasoning deltas and publish bounded status lines. */
+  accessibility?: boolean
+  /** Final-result format, independent from the upstream event stream. */
+  outputFormat?: HeadlessOutputFormat
 }
+
+/** One final-answer presentation selected by the invocation. */
+export type HeadlessOutputFormat = typeof HEADLESS_OUTPUT_FORMATS[number]
 ```
 <!-- END GENERATED config-catalog:@deepseek-ai/dsh-headless -->
 

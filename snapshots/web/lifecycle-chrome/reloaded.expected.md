@@ -1,28 +1,33 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy": Reply with the single word
   - text: Standard mode
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- text: Reply with the single word LIGHTHOUSE and stop. {{clock}}
-- button "Copy"
-- status: Completed
-- button "Completed in {{duration}}"
-- paragraph: LIGHTHOUSE
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}}
-- textbox "Message or run a task, / commands, @ files or sessions"
-- button "Add files or run commands"
-- 'button "Access mode, current: Workspace Write"': Workspace Write
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Send message" [disabled]
-- button "1 turns 1 steps · {{throughput}} tok/s": 1 turns 1 steps{{throughput}} tok/s
-- button "10K tok · Cache hit 99.5%": 10K tokCache hit 99.5%
-- button "8% of context used": 8%
+  - tabpanel "Chat":
+    - heading "Turn 1, user message" [level=2]
+    - text: Reply with the single word LIGHTHOUSE and stop. {{clock}}
+    - button "Copy"
+    - status: Completed
+    - button "Completed in {{duration}}"
+    - heading "Turn 1, assistant response" [level=2]
+    - paragraph: LIGHTHOUSE
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - button "Jump to latest completed assistant response"
+  - textbox "Message or run a task, / commands, @ files or sessions"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Workspace Write"': Workspace Write
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Send message" [disabled]
+  - button "1 turns 1 steps · {{throughput}} tok/s": 1 turns 1 steps{{throughput}} tok/s
+  - button "10K tok · Cache hit 99.5%": 10K tokCache hit 99.5%
+  - button "8% of context used": 8%

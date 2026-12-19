@@ -39,6 +39,9 @@ export interface DiffBlockProps {
 export interface DiffBlockLabels extends CodeToolbarLabels {
   copy: string
   copied: string
+  /** Spoken change markers. Omitting them keeps the original sign-only rendering. */
+  added?: string
+  removed?: string
   collapseAria: string
   expandAria: (hidden: number) => string
   collapse: string
@@ -196,15 +199,23 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
   const tailLines = maxLines - headLines
   const head = capped ? rows.slice(0, headLines) : rows
   const tail = capped ? rows.slice(rows.length - tailLines) : []
+  const renderRow = (row: DiffRow, index: number) => {
+    const marker = row.kind === 'add' ? labels.added : row.kind === 'del' ? labels.removed : undefined
+    const path = row.kind === 'path'
+    return (
+      <div key={index} className={clsx(css.line, ROW_CLASS[row.kind])} role={path ? 'heading' : undefined}
+        aria-level={path ? 4 : undefined} data-spoken-marker={marker === undefined ? undefined : ''}>
+        {marker !== undefined && <span className={css.marker}>{marker} </span>}{row.text}
+      </div>
+    )
+  }
 
   return (
     <div className={clsx(cardCss.card, css.block, className)} data-diff="" data-code-wrap={wrapped}>
       <CodeToolbar lang={language} labels={labels} copyLabel={labels.copy} copiedLabel={labels.copied}
         copied={copied} wrapped={wrapped} onCopy={onCopy} onWrap={onWrap} />
       <div className={css.body}>
-        {head.map((row, index) => (
-          <div key={index} className={clsx(css.line, ROW_CLASS[row.kind])}>{row.text}</div>
-        ))}
+        {head.map(renderRow)}
         {hidden > 0 && (
           <FoldToggle
             className={css.expand}
@@ -214,9 +225,7 @@ export function DiffBlock({ diffs, labels, maxLines = DEFAULT_DIFF_MAX_LINES, cl
             onToggle={onToggle}
           />
         )}
-        {tail.map((row, index) => (
-          <div key={index} className={clsx(css.line, ROW_CLASS[row.kind])}>{row.text}</div>
-        ))}
+        {tail.map(renderRow)}
       </div>
     </div>
   )

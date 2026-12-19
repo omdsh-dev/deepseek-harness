@@ -2,10 +2,11 @@
   - text: Edit
   - button "large.txt"
   - text: 4KB +130 -130
-- text: Code block
+- heading "Code block" [level=3]
 - button "Wrap lines"
 - button "Copy"
-- text: large.txt - shared heading - old setting 0 - old setting 1 - old setting 2
+- heading "large.txt" [level=4]
+- text: Removed shared heading Removed old setting 0 Removed old setting 1 Removed old setting 2
 - button "Expand 252 more diff lines": … 252 more lines
-- text: + new setting 125 + new setting 126 + new setting 127 + new setting 128
+- text: Added new setting 125 Added new setting 126 Added new setting 127 Added new setting 128
 - button "Inspect"

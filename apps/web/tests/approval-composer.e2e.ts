@@ -162,8 +162,23 @@ describe.each(MODE === 'record' ? ['button'] as const : ['button', 'keyboard'] a
 
     if (method === 'button') await panel.getByRole('button', { name: 'Allow once' }).click()
     else {
+      const announcement = page.locator('[data-chat-announcer]')
+      await expect.poll(() => announcement.textContent()).toBe('A tool action needs your approval.')
+      const original = await announcement.elementHandle()
+      for (const name of ['Trajectory', 'Chat']) {
+        const tab = page.getByRole('tab', { name, exact: true })
+        await tab.press('Enter')
+        await expect.poll(() => tab.getAttribute('aria-selected')).toBe('true')
+        expect(await announcement.count()).toBe(1)
+        expect(await original?.evaluate(node => node.isConnected)).toBe(true)
+        expect(await announcement.textContent()).toBe('A tool action needs your approval.')
+      }
       await scroll.focus()
       await page.keyboard.press('Enter')
+      await page.keyboard.press('Escape')
+      expect(await panel.isVisible()).toBe(true)
+      expect(sessionEvents.some(event => event.type === 'approval/decided')).toBe(false)
+      await panel.getByRole('button', { name: 'Allow once' }).press('Enter')
     }
 
     const sessionId = await settled

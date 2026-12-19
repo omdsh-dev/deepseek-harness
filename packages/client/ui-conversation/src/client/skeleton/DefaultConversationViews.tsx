@@ -12,7 +12,7 @@ import css from './ConversationRoot.module.css'
  * @returns the active view area, or null while the Session remains blank.
  */
 export function DefaultConversationViews({
-  view, useSession, useConversation, useConversationViews, inputActions, useStore, actions,
+  view, viewTabGroupId, useSession, useConversation, useConversationViews, inputActions, useStore, actions,
   renderSlot, bindDraftPersistence, openView, useInspectCall, useInspectRequest,
 }: ConversationSessionSlotProps) {
   const tabs = useConversationViews(value => value)
@@ -33,8 +33,13 @@ export function DefaultConversationViews({
 
   if (session.blank && conversationPhase(session, conversation) === 'blank') return null
   const viewId = view ?? active?.id
+  const linked = view === undefined && viewTabGroupId !== undefined && tabs.length > 1
   return (
-    <div className={css.viewArea}>
+    <div className={css.viewArea}
+      id={linked ? viewTabGroupId : undefined}
+      role={linked ? 'tabpanel' : undefined}
+      aria-label={linked ? active?.label : undefined}
+      tabIndex={linked ? 0 : undefined}>
       {viewId !== undefined && renderSlot('conversation.view', {
         inspectCall,
         inspectRequest,

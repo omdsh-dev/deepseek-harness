@@ -1236,7 +1236,7 @@ describe.skipIf(MODE === 'record')('web e2e: late-answered question transcript',
 })
 
 
-it.each(['another-feature', 'cua-app-access'])('answers %s approval without a specialized composer', async (id) => {
+it.each(['another-feature', 'cua-app-access', 'cua-system-input'])('rejects %s through its active approval composer', async (id) => {
   const resources: { scaffold?: WebScaffold; browser?: Browser; waiting?: Promise<unknown> } = {}
   const controller = new AbortController()
   onTestFinished(async () => {
@@ -1251,7 +1251,7 @@ it.each(['another-feature', 'cua-app-access'])('answers %s approval without a sp
   resources.browser = browser
   const page = await newEnglishPage(browser)
   const tripwire = watchConsole(page)
-  onTestFailed(() => saveFailureShot(page, `web-approval-fallback-${id}`))
+  onTestFailed(() => saveFailureShot(page, `web-approval-composer-${id}`))
   await page.goto(scaffold.authenticatedUrl)
   await connectFreshWorkspace(page, scaffold.workspaceCwd)
   const agent = scaffold.ctx.agents.list()[0]!
@@ -1261,9 +1261,29 @@ it.each(['another-feature', 'cua-app-access'])('answers %s approval without a sp
     intent: { kind: 'approval', approve: 'Allow', reject: 'Deny' },
   }] })
   resources.waiting = Promise.allSettled([result])
-  const question = page.locator('[data-question-key]')
-  await question.getByRole('radio', { name: 'Deny', exact: true }).click()
-  await question.getByRole('button', { name: 'Submit', exact: true }).click()
+  const fallback = id === 'another-feature'
+  const question = page.locator(fallback ? '[data-question-key]' : '[data-approval-key]')
+  if (fallback) {
+    await question.getByRole('radio', { name: 'Deny', exact: true }).click()
+    await question.getByRole('button', { name: 'Submit', exact: true }).click()
+  } else {
+    await question.getByText('Allow fixture access?', { exact: true }).waitFor()
+    await question.locator('[data-approval-scroll]').focus()
+    await page.keyboard.press('Tab')
+    if (id === 'cua-app-access') {
+      const risks = question.getByRole('button', { name: 'Risks', exact: true })
+      expect(await risks.evaluate(node => document.activeElement === node)).toBe(true)
+      const dialog = page.getByRole('dialog', { name: 'Computer use risks' })
+      await dialog.waitFor()
+      await page.keyboard.press('Escape')
+      await dialog.waitFor({ state: 'hidden' })
+      expect(await risks.evaluate(node => document.activeElement === node)).toBe(true)
+      await page.keyboard.press('Tab')
+    }
+    const reject = question.getByRole('button', { name: 'Reject', exact: true })
+    expect(await reject.evaluate(node => document.activeElement === node)).toBe(true)
+    await page.keyboard.press('Enter')
+  }
   expect(await result).toEqual({ answers: [{ id, selected: ['Deny'] }] })
   await question.waitFor({ state: 'hidden' })
   expect(tripwire.pageErrors).toEqual([])

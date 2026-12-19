@@ -8,7 +8,7 @@ import {
 import { AttachmentRail } from '../AttachmentRail.tsx'
 import type { AttachmentRailItem } from '../AttachmentRail.tsx'
 import { DropOverlay } from '../DropOverlay.tsx'
-import { FileCard } from '../FileCard.tsx'
+import { FileCard, uploadPercent } from '../FileCard.tsx'
 import { ImageLightbox } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import { attachmentRailLabels, dropOverlayLabels, fileCardLabels, lightboxLabels } from './labels.ts'
 import { installDocumentDropEvents } from './drop-events.ts'
@@ -28,7 +28,7 @@ export interface ComposerAttachmentsInjected {
 /** The owner share and locale seat the attachment rail reads from its slot props. */
 type ComposerAttachmentsInput = Pick<ComposerAttachmentsProps,
   | 'attachments' | 'canAcceptDrop' | 'onAddFiles' | 'onRemoveAttachment' | 'uploads' | 'onRetryFile'
-  | 'uploadFailureText' | 'dropLimits' | 't' | 'useDocumentPortal'>
+  | 'focusComposer' | 'uploadFailureText' | 'dropLimits' | 't' | 'useDocumentPortal'>
 
 /** One rail item: the pending-file card, or the image thumbnail with its progress and removal. */
 function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove, onRetry, onOpenPreview }: {
@@ -64,6 +64,9 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
   // control, except one the Host refused, which explains why and leaves removal as the way out.
   // The refusal is the only explanation of its warning, so a tap or click also pins it.
   const name = attachment.file.name || t('image.pending')
+  const percent = upload?.status === 'uploading' && upload.total !== undefined && upload.total > 0
+    ? uploadPercent(upload.loaded / upload.total)
+    : undefined
   const refusal = upload?.status === 'error' && upload.reason !== undefined
     ? uploadFailureText(upload.reason)
     : undefined
@@ -101,6 +104,7 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
               type="button"
               className={css.thumbnail}
               title={t('image.openOriginal')}
+              aria-label={t('image.openOriginalLabel', { label: name })}
               aria-busy={upload?.status === 'uploading'}
               onClick={() => { onOpenPreview(attachment) }}
             >
@@ -108,18 +112,17 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
             </button>
           )}
       {upload?.status === 'uploading' && (
-        <span className={css.progressTrack} aria-hidden>
+        <span className={css.progressTrack} role="progressbar" aria-label={`${t('file.uploading')} ${name}`} aria-valuenow={percent}>
           <span
             className={css.progressBar}
-            style={upload.total === undefined || upload.total <= 0
-              ? undefined
-              : { width: `${String(Math.min(1, upload.loaded / upload.total) * 100)}%` }}
+            style={percent === undefined ? undefined : { width: `${String(percent)}%` }}
           />
         </span>
       )}
       <button
         type="button"
         className={css.remove}
+        data-attachment-remove=""
         aria-label={t('image.remove', { name })}
         onClick={() => { onRemove(attachment.id) }}
       >
@@ -132,7 +135,7 @@ function ComposerRailCard({ attachment, uploads, t, uploadFailureText, onRemove,
 /** Draft image previews, pending-file cards, drop target, and original-image preview. */
 export function ComposerAttachments({
   attachments, canAcceptDrop, onAddFiles, onRemoveAttachment, uploads, onRetryFile, uploadFailureText, dropLimits, t, readFileDrag,
-  useDocumentPortal,
+  useDocumentPortal, focusComposer,
 }: ComposerAttachmentsInput & InjectFace<ComposerAttachmentsInjected>) {
   const Portal = useDocumentPortal()
   const [preview, setPreview] = useState<ComposerImageAttachment | null>(null)
@@ -151,17 +154,28 @@ export function ComposerAttachments({
     id: attachment.id,
     attachment,
   })), [attachments])
+  const rail = useRef<HTMLDivElement>(null)
+  const remove = useCallback<ComposerAttachmentsInput['onRemoveAttachment']>((id) => {
+    const buttons = rail.current?.querySelectorAll<HTMLButtonElement>('[data-attachment-remove]')
+    const index = attachments.findIndex(attachment => attachment.id === id)
+    if (buttons !== undefined && buttons[index] === document.activeElement) {
+      const neighbor = buttons[index + 1] ?? buttons[index - 1]
+      if (neighbor !== undefined) neighbor.focus()
+      else focusComposer?.()
+    }
+    onRemoveAttachment(id)
+  }, [attachments, focusComposer, onRemoveAttachment])
   const renderRailItem = useCallback((item: ComposerRailItem) => (
     <ComposerRailCard
       attachment={item.attachment}
       uploads={uploads}
       t={t}
       uploadFailureText={uploadFailureText}
-      onRemove={onRemoveAttachment}
+      onRemove={remove}
       onRetry={onRetryFile}
       onOpenPreview={setPreview}
     />
-  ), [onRemoveAttachment, onRetryFile, setPreview, t, uploadFailureText, uploads])
+  ), [remove, onRetryFile, setPreview, t, uploadFailureText, uploads])
 
   return (
     <>
@@ -173,7 +187,7 @@ export function ComposerAttachments({
         />
       )}
       {railItems.length > 0 && (
-        <div className={css.rail}>
+        <div ref={rail} className={css.rail}>
           <AttachmentRail
             items={railItems}
             labels={attachmentRailLabels(t)}

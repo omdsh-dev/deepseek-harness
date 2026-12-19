@@ -1,4 +1,5 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy":
     - button "Ask a research subagent to"
     - text: /
@@ -7,27 +8,29 @@
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- button "Task message received {{clock}}":
-  - text: Task message received
-  - time: {{clock}}
-- button "Context injection runtime-context"
-- button "Context injection skill-catalog"
-- button "Context injection time-context"
-- paragraph: partial
-- status: Deep diving
-- text: Deep diving for {{duration}} ···
-- list:
-  - listitem:
-    - text: Keep working until I stop you again.
-    - button "Edit queued message"
-    - button "Remove queued message"
-    - button "Steer queued message"
-- textbox "Cmd/Ctrl+Enter steers all queued messages"
-- button "Add files or run commands"
-- 'button "Access mode, current: Custom"': Custom
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Stop generating"
+  - tabpanel "Chat":
+    - button "Task message received {{clock}}":
+      - text: Task message received
+      - time: {{clock}}
+    - button "Context injection runtime-context"
+    - button "Context injection skill-catalog"
+    - button "Context injection time-context"
+    - heading "Turn 1, assistant response" [level=2]
+    - paragraph: partial
+    - status: Deep diving
+    - text: Deep diving for {{duration}} ···
+  - list:
+    - listitem:
+      - text: Keep working until I stop you again.
+      - button "Edit queued message"
+      - button "Remove queued message"
+      - button "Steer queued message"
+  - textbox "Cmd/Ctrl+Enter steers all queued messages"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Custom"': Custom
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Stop generating"

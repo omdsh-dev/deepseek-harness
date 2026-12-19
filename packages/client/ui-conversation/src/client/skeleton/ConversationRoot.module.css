@@ -310,6 +310,12 @@
   max-width: calc(100vw - 24px);
 }
 
+.tab:focus-visible,
+.viewArea:focus-visible {
+  outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
+  outline-offset: -2px;
+}
+
 .viewArea {
   display: flex;
   flex: 1;
@@ -790,4 +796,13 @@
 .root[data-phase='settling'] :where(:scope, *) .composerSeat,
 .embeddedBody[data-content-phase='settling'] :where(:scope, *) .composerSeat {
   visibility: hidden;
+}
+
+.requestAnnouncement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }

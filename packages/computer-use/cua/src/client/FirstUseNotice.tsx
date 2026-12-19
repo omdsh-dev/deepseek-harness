@@ -39,8 +39,8 @@ export type FirstUseNoticeProps = PropsRuntime<'conversation.composer'> & PropsL
 /**
  * Render the one-time Computer Use notice inside the Session composer seat.
  * @param props Pending question carrier, optional settings navigation, and localized copy.
- * @returns The in-composer notice card, reset per pending request. While the Host deadline runs, the acknowledge
- * button counts down; pointer motion, focus, or a key press inside the card stops the deadline.
+ * @returns The notice resets per request. Only the acknowledgment button submits. When a deadline is configured,
+ * pointer motion, focus, or keyboard use inside the card requests a hold from the Host.
  */
 export function FirstUseNotice(props: FirstUseNoticeProps) {
   return <FirstUseNoticeCard key={props.matched.pending.key} {...props} />
@@ -50,6 +50,8 @@ function FirstUseNoticeCard({ matched: { pending, item, acknowledge, macos }, us
   const titleId = useId()
   const countdown = useQuestionCard(pending.key, snapshot => snapshot?.autoReject)
   const [answered, setAnswered] = useState(false)
+  const composing = useRef(false)
+  const compositionEnded = useRef(false)
   const waiting = useRef(false)
   const active = useRef(true)
   useEffect(() => {
@@ -74,13 +76,16 @@ function FirstUseNoticeCard({ matched: { pending, item, acknowledge, macos }, us
     const target = event.target as Element
     if (event.defaultPrevented || !event.currentTarget.contains(document.activeElement)
       || target.closest('input, textarea, select, [contenteditable="true"], [contenteditable=""]') !== null) return
-    if (event.key !== 'Enter') return
-    if (target.closest('button, a[href], [role="button"]') !== null) return
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    if (event.key !== 'Enter' && event.key !== 'Escape' && event.key !== ' ') return
+    const control = target.closest('button, a[href], [role="button"]')
+    if (control !== null && event.key !== 'Escape') {
+      // oxlint-disable-next-line typescript/no-deprecated -- IME 229 covers engines without isComposing.
+      const ime = event.nativeEvent.isComposing || event.keyCode === 229
+      if (!event.repeat && !composing.current && !compositionEnded.current && !ime) return
+    } else if (event.key === ' ' || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+    // Keep reading keys out of the composer. Native button activation owns acknowledgment.
     event.preventDefault()
     event.stopPropagation()
-    if (event.repeat || event.nativeEvent.isComposing) return
-    submit()
   }
   const hold = answered ? undefined : countdown?.hold
   let acknowledgeLabel = t('firstUse.acknowledge')
@@ -101,7 +106,10 @@ function FirstUseNoticeCard({ matched: { pending, item, acknowledge, macos }, us
     </Button>
   )
   return (
-    <div className={css.root} data-cua-first-use={pending.key} aria-busy={answered} onKeyDown={handleKeyDown}>
+    <div className={css.root} data-cua-first-use={pending.key} aria-busy={answered} onKeyDown={handleKeyDown}
+      onCompositionStartCapture={() => { composing.current = true }}
+      onCompositionEndCapture={() => { composing.current = false; compositionEnded.current = true }}
+      onKeyUpCapture={() => { compositionEnded.current = false }}>
       <section
         className={css.card}
         role="region"

@@ -129,7 +129,7 @@ describe('web e2e: generic file upload through the real assembly', () => {
     const ledger = await captureStableAria(page, '[data-trajectory-row-key][aria-label*="Files ×1"]', scaffold.workspaceCwd)
     await row.click()
 
-    const panel = page.getByRole('tabpanel')
+    const panel = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel')
     const list = panel.getByRole('list', { name: 'Attachments', exact: true })
     let summaryAttachments: string | undefined
     let preview: string | undefined
@@ -147,11 +147,11 @@ describe('web e2e: generic file upload through the real assembly', () => {
       await expect.poll(() => thumbnail.getAttribute('src'), { timeout: 10_000 }).toBe(chatImageUrl)
       expect(await thumbnail.evaluate(element => getComputedStyle(element).objectFit)).toBe('contain')
 
-      const attachments = await captureStableAria(page, '[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
+      const attachments = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
       if (tab === 'Summary') summaryAttachments = attachments
       else {
         expect(attachments).toBe(summaryAttachments)
-        preview = await captureStableAria(page, '[role="tabpanel"]', scaffold.workspaceCwd)
+        preview = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"]', scaffold.workspaceCwd)
       }
       const opener = list.getByRole('button', { name: `${imageName}, click to view original`, exact: true })
       await opener.focus()
@@ -172,7 +172,7 @@ describe('web e2e: generic file upload through the real assembly', () => {
       expect(await disclosure.getAttribute('open')).toBeNull()
       expect(await disclosure.locator('pre').isVisible()).toBe(false)
     }
-    const rawCollapsed = await captureStableAria(page, '[role="tabpanel"]', scaffold.workspaceCwd)
+    const rawCollapsed = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"]', scaffold.workspaceCwd)
     const blocks = panel.locator('details, section')
     expect(await blocks.count()).toBe(content.length)
     for (const [index, block] of content.entries()) {
@@ -187,7 +187,7 @@ describe('web e2e: generic file upload through the real assembly', () => {
         expect(raw).toEqual(block)
       }
     }
-    const rawExpanded = await captureStableAria(page, '[role="tabpanel"]', scaffold.workspaceCwd)
+    const rawExpanded = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"]', scaffold.workspaceCwd)
     return [
       '# Ledger', ledger,
       '# Summary attachments', summaryAttachments,
@@ -395,20 +395,20 @@ describe('web e2e: generic file upload through the real assembly', () => {
       await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
       await page.getByRole('row', { name: `USER, Images ×1 · Files ×1 · ${PROMPT}`, exact: true }).click()
       await page.getByRole('tab', { name: 'Preview', exact: true }).click()
-      const panel = page.getByRole('tabpanel')
+      const panel = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel')
       const thumbnail = panel.locator('[data-variant="thumbnail"]')
       await thumbnail.waitFor()
       await expect.poll(() => read.mock.calls.length).toBe(1)
       const feedbackFits = () => thumbnail.evaluate(element => element.scrollHeight <= element.clientHeight
         && element.scrollWidth <= element.clientWidth)
       expect(await feedbackFits()).toBe(true)
-      const loading = await captureStableAria(page, '[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
+      const loading = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
 
       releaseRead.resolve(undefined)
       const retry = panel.getByRole('button', { name: 'Image failed to load; click to retry', exact: true })
       await retry.waitFor()
       expect(await feedbackFits()).toBe(true)
-      const failed = await captureStableAria(page, '[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
+      const failed = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"] [aria-label="Attachments"]', scaffold.workspaceCwd)
       await retry.focus()
       await retry.press('Enter')
       await panel.getByRole('img', { name: IMAGE_NAMES[0]!, exact: true }).waitFor()
