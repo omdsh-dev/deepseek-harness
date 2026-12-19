@@ -22,6 +22,7 @@ import { useTextInteraction } from './text-interaction.ts'
 import { useChatScroll } from './use-chat-scroll.ts'
 import { fileMediaUrl, resolveWorkspacePath, sessionFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 import { selectSessionDirectory } from '@deepseek-ai/dsh-api-session-controller/client/directories'
+import a11yCss from './accessibility.module.css'
 import css from './ChatView.module.css'
 
 /** Host/OS refusal text for the file-open dialog; empty throws keep a locale fallback. */
@@ -234,6 +235,12 @@ export function ChatView({
     loadedTurns: turnNavigationItems,
     transcriptView,
   })
+  const latestReply = useChat(snapshot => snapshot.timeline.turnOrder.findLast((number) => {
+    const turn = snapshot.timeline.turns.get(number)
+    if (turn?.end?.data.reason.kind !== 'completed') return false
+    const tail = turn.data.get('turn-tail')
+    return tail?.branchUnavailable === false && tail.closing?.status === 'settled'
+  }))
   const { listRef } = scroll
   const focusTranscript = useCallback(() => { listRef.current?.focus({ preventScroll: true }) }, [listRef])
   const interactionSurfaceRef = useRef<HTMLDivElement>(null)
@@ -314,6 +321,17 @@ export function ChatView({
           <div className={css.turnSpacer} data-chat-turn-spacer aria-hidden="true" />
         </div>
       </div>
+      {latestReply !== undefined && (
+        <div className={css.toBottomSlot}>
+          <button type="button" className={a11yCss.jumpReply} onClick={() => {
+            const heading = scroll.columnRef.current?.querySelector<HTMLElement>(`[data-completed-reply="${latestReply}"]`)
+            heading?.focus({ preventScroll: true })
+            heading?.scrollIntoView({ block: 'start', behavior: 'instant' })
+          }}>
+            {t('chat.jumpReply')}
+          </button>
+        </div>
+      )}
       {!scroll.followingTail && (
         <div className={css.toBottomSlot}>
           <button

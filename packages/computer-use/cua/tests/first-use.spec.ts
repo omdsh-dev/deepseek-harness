@@ -307,7 +307,12 @@ it('continues when the dismissal cannot be saved', async () => {
   expect(ask).toHaveBeenCalledOnce()
 })
 
-it.each([false, true])('emits first-use notice on getApp and applies the default timeout only when ui-cua is mounted (uiCua=%s)', async (withUiCua) => {
+it.each([
+  { withUiCua: false, timed: false },
+  { withUiCua: false, timed: true },
+  { withUiCua: true, timed: false },
+  { withUiCua: true, timed: true },
+])('waits by default and applies an explicit first-use deadline only with ui-cua ($withUiCua, $timed)', async ({ withUiCua, timed }) => {
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
   await mountAgentLoopTestDependencies(ctx, { workingDirectory: true })
@@ -350,7 +355,7 @@ it.each([false, true])('emits first-use notice on getApp and applies the default
         },
       })
     },
-  }, { agentPreset: false })
+  }, { agentPreset: false, ...timed ? { approvalTimeoutMs: 30_000 } : {} })
 
   ctx.on('user-questions/request', async ({ questions, timeout }) => {
     const id = questions[0]!.id
@@ -372,7 +377,7 @@ it.each([false, true])('emits first-use notice on getApp and applies the default
   expect(execution.results[0]?.result.isError).toBe(false)
 
   expect(events).toEqual(withUiCua
-    ? ['question:cua-first-use:timed', 'native:getApp', 'question:cua-app-access']
+    ? [timed ? 'question:cua-first-use:timed' : 'question:cua-first-use', 'native:getApp', 'question:cua-app-access']
     : ['native:getApp', 'question:cua-app-access'])
 })
 

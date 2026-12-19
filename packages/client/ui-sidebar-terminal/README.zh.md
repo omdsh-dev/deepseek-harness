@@ -25,6 +25,8 @@ kind: "package-reference"
 <a id="use-this-package"></a>
 ## 使用此包
 
+可见终端通过 xterm 提供可浏览的行和输入框的只读状态。快照恢复完成后可逐行浏览。后台标签页暂停生成终端无障碍树。Tab 仍用于补全命令。按 Shift+Escape 离开终端输入，再按 Shift+Tab 返回前一个控件。
+
 终端页签标题复用共享的 16px Regular 终端提示符图标。
 
 命令 `terminal.new` 在焦点停靠分栏创建独立终端，替换开始页并保留已有内容页。从聊天区或浮动内容页触发时，使用活动停靠分栏。开始页卡片右侧对齐显示当前有效快捷键的无背景文字，不额外弹出重复提示。Windows 和 macOS Web 使用[快捷键服务的平台默认值](../shortcuts/README.zh.md)；Linux Web 默认不绑定此命令。

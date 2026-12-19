@@ -1,6 +1,7 @@
 /** Strict per-session header/body content inserted into the resident conversation layout. */
 
 import { useCallback, useEffect, useMemo, useRef, useState, startTransition } from 'react'
+import type { KeyboardEvent } from 'react'
 import clsx from 'clsx'
 import { Button, IconEllipsisOutlineRegular, Menu, Tooltip } from '@deepseek-ai/dsh-client-ui-primitives/client'
 import type { SessionListState, SessionSummary } from '@deepseek-ai/dsh-api-session-controller/client'
@@ -108,7 +109,7 @@ function equalBreadcrumbs(left: readonly Breadcrumb[], right: readonly Breadcrum
  * @returns Session navigation controls, with title and tabs after conversation starts.
  */
 export function ConversationSessionHeader({
-  sessionId, hideChrome, useSessions, useConversationViews, useStore,
+  sessionId, hideChrome, viewTabGroupId, useSessions, useConversationViews, useStore,
   renderSlot, renderFactorySlot, open, useContextMenu, selectView, setPinned, t, useEntryPins, useEntryActions,
 }: ConversationSessionHeaderProps) {
   const { getTriggerProps } = useContextMenu()
@@ -151,6 +152,38 @@ export function ConversationSessionHeader({
     return { visibleTabs, moreTabs: tabs.filter(tab => !visibleIds.has(tab.id)) }
   }, [tabs, unpinned, hasEntryActions, visibleViewLimit])
   const currentInMore = moreTabs.some(tab => tab.id === active?.id)
+
+  const tabStop = currentInMore ? visibleTabs[0] : active
+  const handleTabKeyDown = (
+    event: KeyboardEvent<HTMLButtonElement>,
+    currentIndex: number,
+  ): void => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    let nextIndex: number | undefined
+    switch (event.key) {
+      case 'ArrowLeft':
+        nextIndex = (currentIndex - 1 + visibleTabs.length) % visibleTabs.length
+        break
+      case 'ArrowRight':
+        nextIndex = (currentIndex + 1) % visibleTabs.length
+        break
+      case 'Home':
+        nextIndex = 0
+        break
+      case 'End':
+        nextIndex = visibleTabs.length - 1
+        break
+      default:
+        return
+    }
+    const next = visibleTabs.at(nextIndex)
+    const tablist = event.currentTarget.parentElement
+    const target = tablist?.querySelectorAll<HTMLButtonElement>('[role="tab"]').item(nextIndex)
+    if (next === undefined || target == null) return
+    event.preventDefault()
+    target.focus()
+    selectView(next.id)
+  }
   return (
     <>
       <div className={css.titleRow}>
@@ -232,12 +265,15 @@ export function ConversationSessionHeader({
         // data-conversation-tabs: marks the tab strip, which the window-chrome
         // geometry and the browser coverage lane anchor on.
         <div ref={tabRow} className={css.tabs}>
-          <div className={css.viewTabs} role="tablist" data-conversation-tabs="">
-            {visibleTabs.map(viewTab => (
+          <div className={css.viewTabs} role="tablist" aria-label={t('session.views')} data-conversation-tabs="">
+            {visibleTabs.map((viewTab, index) => (
               <button
                 key={viewTab.id}
                 type="button"
                 role="tab"
+                aria-controls={viewTabGroupId}
+                tabIndex={viewTab.id === tabStop?.id ? 0 : -1}
+                onKeyDown={(event) => { handleTabKeyDown(event, index) }}
                 aria-selected={viewTab.id === active?.id}
                 className={clsx(css.tab, viewTab.id === active?.id && css.tabActive)}
                 onClick={() => { selectView(viewTab.id) }}

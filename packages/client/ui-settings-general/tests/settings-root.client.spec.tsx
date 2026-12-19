@@ -419,6 +419,26 @@ describe('SettingsPanel navigation', () => {
     expect(glyphs[5]).toBe(glyphs[0])
   })
 
+  it('moves section focus without activating or intercepting modified keys', () => {
+    mount()
+    openPanel()
+    const nav = screen.getByRole('navigation')
+    const buttons = nav.querySelectorAll('button')
+    buttons[0]!.focus()
+    fireEvent.keyDown(buttons[0]!, { key: 'ArrowDown', ctrlKey: true })
+    expect(document.activeElement).toBe(buttons[0])
+    fireEvent.keyDown(buttons[0]!, { key: 'ArrowDown' })
+    expect(document.activeElement).toBe(buttons[1])
+    expect(buttons[0]!.getAttribute('aria-current')).toBe('true')
+    fireEvent.keyDown(buttons[1]!, { key: 'Home' })
+    expect(document.activeElement).toBe(buttons[0])
+    fireEvent.keyDown(buttons[0]!, { key: 'ArrowUp' })
+    expect(document.activeElement).toBe(buttons[buttons.length - 1])
+    const models = screen.getByRole('button', { name: 'Models' })
+    fireEvent.click(models)
+    expect(screen.getByRole('group', { name: 'Models' }).id).toBe(models.getAttribute('aria-controls'))
+  })
+
   it('switches the rendered section on nav click', () => {
     mount()
     openPanel()

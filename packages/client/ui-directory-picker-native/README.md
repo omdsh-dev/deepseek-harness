@@ -25,6 +25,8 @@ This package provides the native directory-picking surface as the reusable Compo
 <a id="use-this-package"></a>
 ## Use this package
 
+Cancelling a folder choice or encountering an error returns focus to the original control if it still exists and focus has fallen back to the document body. Withdrawing the request discards late answers.
+
 Compose the web-app bundle only. Its roster already carries this Factory; the adaptive `directory-picker` row inside the bundle mounts a backend and the browser half of [`dsh-host-directory-picker-auto`](../../host/directory-picker-auto/README.md) selects this Factory on a host that resolves to `native`. Adding a concrete backend row beside the adaptive row fails loud (duplicate `directoryPicker` service). When a workspace add or picker flow opens a directory request, the user sees the operating system's folder dialog; the picked path is adopted by the workspace flow, and cancelling closes the dialog.
 
 In the local Electron application, this flow uses the narrow preload directory-picker bridge. Cancellation and failure never retry through the Host chooser. Ordinary Web uses the Host call; the separate browse composition always lists Host directories.

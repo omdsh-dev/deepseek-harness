@@ -1,4 +1,5 @@
-- banner:
+- main:
+  - heading "DeepSeek Harness" [level=1]
   - navigation "Session hierarchy":
     - button "Ask a research subagent to"
     - text: /
@@ -7,50 +8,55 @@
   - button "Session panel"
   - button "More actions"
   - button "Open right sidebar"
-  - tablist:
+  - tablist "Session views":
     - tab "Chat" [selected]
     - tab "Trajectory"
   - button "More conversation views"
-- navigation "Turn navigation":
-  - button "Jump to turn 1"
-  - button "Jump to turn 2"
-- button "Task message received {{clock}}":
-  - text: Task message received
-  - time: {{clock}}
-- status: Stopped
-- button "Stopped" [disabled] [expanded]
-- button "Injected context"
-- paragraph: partial
-- text: Stopped
-- button "Copy"
-- button "Good response"
-- button "Bad response"
-- button "Branch into a new conversation"
-- text: {{clock}} Keep working until I stop you again. {{clock}}
-- button "Copy"
-- paragraph: partial
-- status: Deep diving
-- text: Deep diving for {{duration}} ···
-- button "3 queued messages" [expanded]
-- list:
-  - listitem:
-    - text: Start that queued work now.
-    - button "Edit queued message"
-    - button "Remove queued message"
-    - button "Steer queued message"
-  - listitem:
-    - text: Explain the same idea for a human reader.
-    - button "Edit queued message"
-    - button "Remove queued message"
-    - button "Steer queued message"
-  - listitem:
-    - img "Queued message image"
-    - button "Edit queued message" [disabled]
-    - button "Remove queued message"
-    - button "Steer queued message"
-- textbox "Cmd/Ctrl+Enter steers all queued messages"
-- button "Add files or run commands"
-- 'button "Access mode, current: Custom"': Custom
-- button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
-- button "Stop generating"
-- button "1 turns 1 steps"
+  - tabpanel "Chat":
+    - navigation "Turn navigation":
+      - button "Jump to turn 1"
+      - button "Jump to turn 2"
+    - button "Task message received {{clock}}":
+      - text: Task message received
+      - time: {{clock}}
+    - status: Stopped
+    - button "Stopped" [disabled] [expanded]
+    - button "Injected context"
+    - heading "Turn 1, interrupted response" [level=2]
+    - paragraph: partial
+    - text: Stopped
+    - button "Copy"
+    - button "Good response"
+    - button "Bad response"
+    - button "Branch into a new conversation"
+    - text: {{clock}}
+    - heading "Turn 2, user message" [level=2]
+    - text: Keep working until I stop you again. {{clock}}
+    - button "Copy"
+    - heading "Turn 2, assistant response" [level=2]
+    - paragraph: partial
+    - status: Deep diving
+    - text: Deep diving for {{duration}} ···
+  - button "3 queued messages" [expanded]
+  - list:
+    - listitem:
+      - text: Start that queued work now.
+      - button "Edit queued message"
+      - button "Remove queued message"
+      - button "Steer queued message"
+    - listitem:
+      - text: Explain the same idea for a human reader.
+      - button "Edit queued message"
+      - button "Remove queued message"
+      - button "Steer queued message"
+    - listitem:
+      - img "Queued message image"
+      - button "Edit queued message" [disabled]
+      - button "Remove queued message"
+      - button "Steer queued message"
+  - textbox "Cmd/Ctrl+Enter steers all queued messages"
+  - button "Add files or run commands"
+  - 'button "Access mode, current: Custom"': Custom
+  - button "Select model, current DeepSeek-V4-Flash": DeepSeek-V4-Flash
+  - button "Stop generating"
+  - button "1 turns 1 steps"

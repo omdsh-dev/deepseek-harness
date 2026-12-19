@@ -62,8 +62,18 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
     throw new Error(`Application selection completed before first-use notice: ${JSON.stringify(result)}`)
   })])
   await expect.poll(() => firstUse.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(36)
-  // The Web bundle gives the notice a deadline, so the button may already show its countdown.
-  await firstUse.getByRole('button', { name: /^Got it(?: \(\d+s\))?$/ }).click()
+  const acknowledge = firstUse.getByRole('button', { name: 'Got it', exact: true })
+  const noticeBody = firstUse.locator('[tabindex="0"]')
+  expect(await acknowledge.count()).toBe(1)
+  await noticeBody.focus()
+  for (const key of ['Enter', 'Escape']) {
+    await page.keyboard.press(key)
+    expect(await noticeBody.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(await page.locator('[data-approval-key]').count()).toBe(0)
+  }
+  await page.keyboard.press('Tab')
+  expect(await acknowledge.evaluate(element => element === document.activeElement)).toBe(true)
+  await page.keyboard.press('Enter')
   const approval = page.locator('[data-approval-key]')
   await Promise.race([approval.waitFor(), grant.then((result) => {
     throw new Error(`Application selection completed before consent: ${JSON.stringify(result)}`)
@@ -166,6 +176,15 @@ it.skipIf(process.platform !== 'darwin')('keeps system requests pending until fr
   // Checking "Remember my choice for this app" and rejecting adds the app to the deny list and denies future requests automatically.
   grant = requestApp('cua-app-approval-always-deny')
   await approval.waitFor()
+  // This subsequent request has no first-use interaction that could have paused a deadline.
+  expect(await rejectButton.count()).toBe(1)
+  const details = approval.locator('[data-approval-scroll]')
+  await details.focus()
+  for (const key of ['Enter', 'Escape']) {
+    await page.keyboard.press(key)
+    expect(await details.evaluate(element => element === document.activeElement)).toBe(true)
+    expect(await rememberCheckbox.isChecked()).toBe(false)
+  }
   await rememberCheckbox.click()
   expect(await rememberCheckbox.isChecked()).toBe(true)
   await rejectButton.click()

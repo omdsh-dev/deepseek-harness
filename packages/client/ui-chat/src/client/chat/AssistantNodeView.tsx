@@ -48,6 +48,9 @@ export const AssistantNodeView = memo(function AssistantNodeView({
   const revealProcess = useCallback(() => { turnProcess?.setOpen(true) }, [turnProcess])
   return (
     <AssistantMarkdown
+      turn={data.turn}
+      completed={owner !== undefined && turn?.end?.data.reason.kind === 'completed'
+        && data.status === 'settled' && tail?.branchUnavailable === false}
       blocks={data.blocks}
       groupPart={groupPart}
       useDisclosure={useDisclosure}

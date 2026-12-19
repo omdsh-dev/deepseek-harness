@@ -371,7 +371,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
       await retryReady.promise
       await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
       await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
-      const overview = page.getByRole('tabpanel').locator('dl').first()
+      const overview = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').locator('dl').first()
       await overview.getByText('Pending', { exact: true }).waitFor()
       await overview.getByText('Last attempt error', { exact: true }).waitFor()
       expect(await overview.getByText('Error', { exact: true }).count()).toBe(0)
@@ -404,7 +404,7 @@ describe('web e2e: live-turn interactions (cancel / error / retry)', () => {
     await compareOrRefreshGolden(RETRY_EXPANDED_EXPECTED, expanded, MODE)
     await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
     await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
-    const overview = page.getByRole('tabpanel').locator('dl').first()
+    const overview = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').locator('dl').first()
     await overview.getByText('Completed', { exact: true }).waitFor()
     await overview.getByText('Last attempt error', { exact: true }).waitFor()
     expect(await overview.getByText('Error', { exact: true }).count()).toBe(0)

@@ -376,6 +376,10 @@
 }
 
 /* Wide-only content fades back in on expand remount (mirrors the shell). */
+.keyboardScope {
+  display: contents;
+}
+
 .wide {
   animation: wide-in 200ms var(--ds-ease-in-out);
 }

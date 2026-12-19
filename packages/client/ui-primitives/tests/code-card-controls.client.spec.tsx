@@ -21,12 +21,14 @@ describe('code-card controls', () => {
   it.each([undefined, 'unregistered'])('labels the %s language with the localized code title', (lang) => {
     render(<CodeBlock code="plain source" lang={lang} {...labels} />)
     expect(screen.getByText('Code block')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Code block' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Copy' }).textContent).toBe('')
   })
 
   it('keeps a known grammar name while its highlighter is not yet visible', () => {
     render(<CodeBlock code="const x = 1" lang="typescript" {...labels} />)
     expect(screen.getByText('typescript')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Code block typescript' })).toBeTruthy()
     expect(screen.queryByText('Code block')).toBeNull()
   })
 
@@ -37,6 +39,7 @@ describe('code-card controls', () => {
       : kind === 'read'
         ? <ReadBlock lines={[{ number: 24, text: code }]} totalLines={30} lang="ts" labels={{ ...readBlockLabels, ...toolbarLabels }} />
         : <DiffBlock diffs={[{ path: 'example.ts', oldText: 'old', newText: code }]} labels={{ ...diffBlockLabels, ...toolbarLabels }} />)
+    expect(screen.getByRole('heading', { level: 3 }).getAttribute('aria-label')).not.toContain(code)
     const button = screen.getByRole('button', { name: 'Wrap lines' })
     const wasWrapped = button.getAttribute('aria-pressed') === 'true'
     fireEvent.click(button)
@@ -95,5 +98,6 @@ describe('code-card controls', () => {
       { path: 'example.py', oldText: '', newText: 'print(1)' },
     ]} labels={{ ...diffBlockLabels, ...toolbarLabels }} />)
     expect(screen.getByText('Code block')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 3, name: 'Code block' })).toBeTruthy()
   })
 })

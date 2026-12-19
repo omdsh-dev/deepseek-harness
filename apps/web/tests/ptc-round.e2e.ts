@@ -96,7 +96,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
         await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
         const request = page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true })
         await request.click()
-        const panel = page.getByRole('tabpanel')
+        const panel = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel')
         await panel.locator('dl').first().getByText('Pending', { exact: true }).waitFor()
         expect(await panel.getByRole('button', { name: 'Assistant Message', exact: true }).count()).toBe(0)
         requestStates.push('# Waiting for output', await panel.locator('dl').first().ariaSnapshot())
@@ -141,7 +141,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
       } else {
         await page.getByRole('tab', { name: 'Trajectory', exact: true }).click()
         await page.getByRole('table').getByRole('button', { name: 'Request #1', exact: true }).click()
-        const panel = page.getByRole('tabpanel')
+        const panel = page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel')
         await panel.getByText('Completed', { exact: true }).waitFor()
         requestStates.push('# Settled request', await panel.locator('dl').first().ariaSnapshot())
         await panel.getByRole('button', { name: 'Assistant Message', exact: true }).click()
@@ -257,11 +257,11 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
     const row = page.locator('tr[data-kind="tool"]').filter({ hasText: 'run_code' }).first()
     await row.click()
     await page.getByRole('tab', { name: 'Code', exact: true }).waitFor()
-    expect(await page.getByRole('tabpanel').textContent()).toContain(args.description)
-    expect(await page.getByRole('tabpanel').locator('dl').first().locator('dt').allTextContents())
+    expect(await page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').textContent()).toContain(args.description)
+    expect(await page.getByRole('tabpanel', { name: 'Trajectory', exact: true }).getByRole('tabpanel').locator('dl').first().locator('dt').allTextContents())
       .toEqual(['Hierarchy', 'Status'])
     const overview = await Promise.all([1, 2].map(index => captureStableAria(
-      page, `[role="tabpanel"] [class*="overviewSections"] > section:nth-child(${index})`, scaffold.workspaceCwd,
+      page, `#trajectory-detail-panel[role="tabpanel"] [class*="overviewSections"] > section:nth-child(${index})`, scaffold.workspaceCwd,
     )))
     await compareOrRefreshGolden(TRAJECTORY_EXPECTED, overview.join('\n'), MODE)
 
@@ -276,7 +276,7 @@ describe.each(VARIANTS)('web e2e: PTC mode round renders nested sub-calls ($exec
     await wrap.click()
     expect(await wrap.getAttribute('aria-pressed')).toBe('true')
     await expect.poll(() => content.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1)
-    const code = await captureStableAria(page, '[role="tabpanel"]', scaffold.workspaceCwd)
+    const code = await captureStableAria(page, '#trajectory-detail-panel[role="tabpanel"]', scaffold.workspaceCwd)
     await compareOrRefreshGolden(CODE_EXPECTED, code, MODE)
 
     await page.getByRole('button', { name: 'Original JSON' }).click()

@@ -27,7 +27,7 @@ export type NativeDirectoryFlowProps = DirectoryFlowOwnerProps & NativeFlowInjec
  */
 export function NativeDirectoryFlow(props: NativeDirectoryFlowProps): ReactElement | null {
   const { open, pick } = props
-  const armed = useRef(false)
+  const request = useRef<symbol | undefined>(undefined)
   // Callbacks ride a ref so the settled pick reports through the owner's
   // latest handlers, not the ones captured when the chooser opened.
   const outcome = useRef(props)
@@ -48,19 +48,32 @@ export function NativeDirectoryFlow(props: NativeDirectoryFlowProps): ReactEleme
   }, [])
   useEffect(() => {
     if (!open) {
-      armed.current = false
+      request.current = undefined
       return
     }
-    if (armed.current) return
-    armed.current = true
+    if (request.current !== undefined) return
+    const token = Symbol()
+    request.current = token
+    const trigger = document.activeElement
+    const current = () => alive.current && outcome.current.open && request.current === token
+    const restoreFocus = () => {
+      if (trigger instanceof HTMLElement && trigger.isConnected && document.activeElement === document.body) {
+        trigger.focus({ preventScroll: true })
+      }
+    }
     pick().then(
       (path) => {
-        if (!alive.current) return
-        if (path === null) outcome.current.onCancel(); else outcome.current.onPicked(path)
+        if (!current()) return
+        if (path !== null) outcome.current.onPicked(path)
+        else {
+          outcome.current.onCancel()
+          restoreFocus()
+        }
       },
       (reason: unknown) => {
-        if (!alive.current) return
+        if (!current()) return
         outcome.current.onError(reason instanceof Error ? reason.message : String(reason))
+        restoreFocus()
       },
     )
   }, [open, pick])

@@ -1,1 +1,2 @@
+- listitem: TERMINAL_READY
 - textbox "Terminal"

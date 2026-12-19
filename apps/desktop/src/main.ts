@@ -854,7 +854,7 @@ async function main(): Promise<void> {
     return Promise.resolve(new Response(null, { status: 404 }))
   })
 
-  installDesktopDirectoryPicker(() => mainWindow)
+  const directoryMenuItems = installDesktopDirectoryPicker(currentMainWindow, () => { refreshApplicationMenu() })
   installMicrophonePermissions(session.defaultSession, () => mainWindow?.webContents)
   const shortcuts = installDesktopShortcuts(() => mainWindow, app.getPath('userData'),
     process.platform === 'darwin' ? 'macos' : process.platform === 'win32' ? 'windows' : 'linux', () => { refreshApplicationMenu() }, window => updateOverlays.input(window))
@@ -1324,7 +1324,7 @@ async function main(): Promise<void> {
     Menu.setApplicationMenu(Menu.buildFromTemplate(process.platform === 'win32'
       ? windowsDevToolsShortcuts : [{
         label: darwin ? app.name : currentDesktopLocale().messages.application,
-        submenu: [...applicationItems(), devToolsF12Shortcut],
+        submenu: [...applicationItems(), devToolsF12Shortcut, ...directoryMenuItems(currentDesktopLocale().messages.cancel)],
       }, ...platformMenus()]))
     tray?.relabel()
   }
