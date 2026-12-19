@@ -28,7 +28,7 @@
       - tab "Client"
       - tab "Host" [selected]
     - tabpanel "Host":
-      - text: javascript
+      - heading "Code block javascript" [level=3]: javascript
       - button "Wrap lines" [pressed]
       - button "Copy"
       - code: "return { name: \"snapshot-noop\", apply(ctx) {} }"

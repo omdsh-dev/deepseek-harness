@@ -1,4 +1,4 @@
-- text: Code block
+- heading "Code block" [level=3]
 - button "Wrap lines" [pressed]
 - button "Copy"
 - code: echo WATERFALL

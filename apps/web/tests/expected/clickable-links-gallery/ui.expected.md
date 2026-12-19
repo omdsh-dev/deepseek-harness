@@ -39,10 +39,11 @@
       - text: Edit
       - button "src/tokens.css"
       - text: 1KB +1 -1
-    - text: css
+    - heading "Code block css" [level=3]: css
     - button "Wrap lines"
     - button "Copy"
-    - text: "src/tokens.css - --inline-code: #EBEEF2; + --inline-code: #F5F5F5;"
+    - heading "src/tokens.css" [level=4]
+    - text: "Removed --inline-code: #EBEEF2; Added --inline-code: #F5F5F5;"
     - button "Inspect"
     - button "Tool call str_replace_editor · create" [expanded]
     - text: "IN { \"command\": \"create\", \"path\": \"docs/press.md\", \"file_text\": \"# Press kit\\n\" } OUT Created docs/press.md"
@@ -52,7 +53,7 @@
     - button "Read docs/guide.md" [expanded]:
       - text: Read
       - button "docs/guide.md"
-    - text: Code block docs/guide.md
+    - heading "Code block docs/guide.md" [level=3]
     - button "Wrap lines"
     - button "Copy"
     - text: "# Link style guide guide line 2 guide line 3 guide line 4"
@@ -157,7 +158,7 @@
     - paragraph:
       - 'button "View full image: Token preview"':
         - img "Token preview"
-    - text: css
+    - heading "Code block css" [level=3]: css
     - button "Wrap lines" [pressed]
     - button "Copy"
     - code: "--inline-code: #F5F5F5;"

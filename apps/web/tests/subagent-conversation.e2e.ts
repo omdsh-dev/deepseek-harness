@@ -189,6 +189,8 @@ describe('web e2e: persisted subagent conversation and human continuation', () =
     const liveMenu = page.getByRole('listbox', { name: 'Trigger suggestions' })
     await writeComposerDraft(page, liveInput, '@')
     await liveMenu.getByText('Subagents', { exact: true }).waitFor({ timeout: 15_000 })
+    // The section title is visible while its reference options are still loading.
+    await liveMenu.getByRole('option', { name: new RegExp(LABEL) }).waitFor({ timeout: 15_000 })
     liveReferenceOptions = await liveMenu.getByRole('option').allTextContents()
     await page.keyboard.press('Escape')
     await writeComposerDraft(page, liveInput, '')
